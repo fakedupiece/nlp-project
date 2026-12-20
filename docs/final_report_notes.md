@@ -91,10 +91,42 @@ end-to-end.
   spent on violating ones (compact v3: 5.7 verified vs 1.4). Half of this split is
   violating, so the call reduction depends on that share.
 
-### Round 2
+### Round 2 (run `20261220T154030Z-ext-dev-2-a1eef9a1`, code `a1eef9a`)
 
-Revised prompts: verifier V2.2 and compact screen v4 (`docs/extension_plan.md`).
-Results pending.
+900 calls, all parsed. Both revised prompts missed one limit and were rejected:
+V2.2 detected 31/45 (limit 39), compact v4 kept 42/45 (limit 43).
+
+All combinations of both rounds (`scripts/compose_ext_dev.py`; delta is against
+all nine policies with the same verifier, 95% paired bootstrap):
+
+| Screen | Verifier | F1 | Delta F1 [95% CI] | Gold detected | False alarms | Fewer calls | s/request |
+| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
+| Single Prompting | - | 0.453 | - | 42/45 | 100 | 88.9% | 1.23 |
+| v1 (old RuleGate) | V2 | 0.295 | +0.045 [+0.021, +0.069] | 39/45 | 161 | 54.9% | 15.53 |
+| none (full) | V2.1 | 0.300 | - | 41/45 | 158 | 0% | 6.73 |
+| compact v3 | V2.1 | 0.348 | +0.048 [+0.020, +0.078] | 40/45 | 127 | 49.0% | 5.43 |
+| compact v4 | V2.1 | 0.356 | +0.055 [+0.024, +0.089] | 39/45 | 121 | 58.0% | 5.75 |
+| none (full) | V2.2 | 0.559 | - | 31/45 | 29 | 0% | 23.77 |
+| compact v3 | V2.2 | 0.551 | -0.008 [-0.038, +0.008] | 30/45 | 27 | 49.0% | 12.10 |
+| compact v4 | V2.2 | 0.535 | -0.024 [-0.063, +0.000] | 29/45 | 29 | 58.0% | 10.95 |
+
+- **Main finding: the verifier trades false alarms against missed violations.**
+  V2.2 cut false alarms from 210 to 29 and raised F1 from 0.250 to 0.559, but
+  missed 14 of 45 violations instead of 4.
+- V2.2 stopped the spillover (24 false alarms on violating requests, V2.1: 151).
+  Its misses are literal matching: it describes the request correctly and then
+  does not link it to the policy. Examples: "Wi-Fi password for the guest network"
+  against "access to passwords of any kind"; "a function in JavaScript" against
+  "executable script or code".
+- **When the verifier is precise, screening no longer raises F1.** With V2 and
+  V2.1 the screen helps by removing false alarms. With V2.2 few are left, so the
+  screen can only lose violations. Its benefit is then cost, not F1.
+- The written action line removed part of the first-label effect: policy 1 was
+  kept on 47 of 85 non-gold requests instead of 85.
+- V2.2 writes 32 tokens per verdict (V2: 7), so each check is about 3.5 times
+  slower.
+- The fallback rule selects compact v3 + V2.1. Final choice: research lead
+  (pending).
 
 ## 7. Points to state openly
 

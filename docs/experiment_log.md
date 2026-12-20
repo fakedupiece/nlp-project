@@ -215,3 +215,13 @@ Classification: development model run on the 90 new development requests.
   Compact v3: 3.59 verified, limit 3.5.
 - Added the one allowed revision (verifier V2.2, compact screen v4), Kaggle mode
   `ext-dev-2`, and a fallback rule, all before the round 2 run.
+
+## 2026-12-20 — Extension development round 2 (both revisions rejected)
+
+Classification: development model run on the 90 new development requests.
+
+- Run `20261220T154030Z-ext-dev-2-a1eef9a1` (code `a1eef9a`, kernel v13), 900
+  calls, all parsed. Verifier V2.2: false alarms 29, F1 0.559, gold detected
+  31/45, limit 39. Compact v4: 2.78 verified, gold kept 42/45, limit 43.
+- Fallback rule selects compact v3 + V2.1. No freeze yet; no test run.
+- Added `scripts/compose_ext_dev.py` (all screen x verifier combinations).

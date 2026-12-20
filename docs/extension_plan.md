@@ -77,6 +77,19 @@ the report names as a fallback:
 - screen: among v1, compact v2, v3 and v4 with at least 43/45 gold kept and 98%
   valid, the one with the fewest verified policies.
 
+## Round 2 result
+
+Run `20261220T154030Z-ext-dev-2-a1eef9a1`: both revisions were rejected.
+
+| Prompt | Result | Failed check |
+| --- | --- | --- |
+| Verifier V2.2 | 29 false alarms, 31/45 gold detected, F1 0.559 | at least 39 |
+| Compact v4 | 37 tokens, 2.78 verified, 42/45 gold kept | at least 43 |
+
+Prompt writing is closed. The fallback rule selects **compact v3 + V2.1**. The
+research lead decides before the freeze whether to follow it; a deviation is
+recorded here with its reason.
+
 ## After the freeze (needs a separate go)
 
 One run on the 90 new test requests. The same frozen system also runs once on
