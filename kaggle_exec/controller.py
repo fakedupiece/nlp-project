@@ -69,10 +69,13 @@ DEFAULT_TIMEOUTS = {
     "ext-dev": 10800,
     "ext-dev-2": 10800,
     "ext-dev-3": 10800,
+    "ext-test": 14400,
     "locked-test": 21600,
 }
 LOCKED_REPORTS_ROOT = REPO_ROOT / "results" / "locked_test"
 FREEZE_MANIFEST = "configs/freeze_v1.json"
+FREEZE_MANIFESTS = {"locked-test": FREEZE_MANIFEST, "ext-test": "configs/freeze_v2.json"}
+EXTENSION_REPORTS_ROOT = REPO_ROOT / "results" / "extension_test"
 COMPLETED_STATES = {"ok", "completed_with_parse_failures"}
 
 
@@ -203,7 +206,7 @@ def require_private_token_dataset(ref: str) -> None:
 
 
 def locked_test_history(freeze_sha: str) -> list[dict[str, Any]]:
-    """Earlier locked-test runs of the same freeze, from the committed history."""
+    """Earlier frozen-test runs of the same freeze, from the committed history."""
 
     if not HISTORY_FILE.is_file():
         return []
@@ -211,7 +214,8 @@ def locked_test_history(freeze_sha: str) -> list[dict[str, Any]]:
     return [
         entry
         for entry in entries
-        if entry.get("mode") == "locked-test" and entry.get("freeze_manifest_sha256") == freeze_sha
+        if entry.get("mode") in FREEZE_MANIFESTS
+        and entry.get("freeze_manifest_sha256") == freeze_sha
     ]
 
 
@@ -222,7 +226,7 @@ def check_locked_test_allowed(
 
     if not confirmed:
         raise ControllerError(
-            "the locked 225-request test runs once per freeze; pass --confirm-locked-test"
+            "a frozen test runs once per freeze; pass --confirm-locked-test"
         )
     previous = locked_test_history(freeze_sha)
     completed = [e for e in previous if e.get("runner_final_status") in COMPLETED_STATES]
@@ -240,7 +244,7 @@ def check_locked_test_allowed(
 
 def require_clean_tree() -> None:
     if git("status", "--porcelain", check=False):
-        raise ControllerError("the locked test requires a clean, committed working tree")
+        raise ControllerError("a frozen test requires a clean, committed working tree")
 
 
 def parse_status(output: str) -> tuple[str | None, str | None]:
@@ -302,7 +306,7 @@ def build_run_config(args: argparse.Namespace, code_commit: str, run_id: str) ->
 
     revision = args.model_revision
     if args.mode in {
-        "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", "locked-test"
+        "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", *FREEZE_MANIFESTS
     } and not COMMIT_RE.fullmatch(revision or ""):
         raise ControllerError(f"{args.mode} requires --model-revision <40-char HF commit>")
     if revision not in (None, "resolve") and not COMMIT_RE.fullmatch(revision):
@@ -325,9 +329,9 @@ def build_run_config(args: argparse.Namespace, code_commit: str, run_id: str) ->
         "hf_token_dataset": getattr(args, "hf_token_dataset_ref", None),
         "hf_token_file": TOKEN_FILE,
     }
-    if args.mode == "locked-test":
+    if args.mode in FREEZE_MANIFESTS:
         config["confirm_locked_test"] = True
-        config["manifest"] = FREEZE_MANIFEST
+        config["manifest"] = FREEZE_MANIFESTS[args.mode]
         config["freeze_manifest_sha256"] = getattr(args, "freeze_manifest_sha256", None)
         config["rerun_reason"] = getattr(args, "rerun_reason", None)
     if args.mode == "stage3-design":
@@ -768,6 +772,9 @@ def build_report(record: dict[str, Any], output_dir: Path) -> tuple[str, dict[st
                                      "calls_per_request")}
             for name, c in summary["conditions"].items()
         }
+    if summary.get("stage") == "ext-test":  # costs only; quality is scored later
+        lines += summary["report_lines"]
+        history_calls = summary["costs"]
     if summary.get("stage") in (3, 5):
         stage3_lines, history_calls = _stage3_lines(summary)
         lines += stage3_lines
@@ -885,7 +892,8 @@ def finalize(record: dict[str, Any]) -> dict[str, Any]:
     output_dir = fetch_outputs(record)
     report, history = build_report(record, output_dir)
     (run_dir / "report.md").write_text(report, encoding="utf-8")
-    reports_root = LOCKED_REPORTS_ROOT if record["mode"] == "locked-test" else REPORTS_ROOT
+    reports_root = {"locked-test": LOCKED_REPORTS_ROOT, "ext-test": EXTENSION_REPORTS_ROOT}.get(
+        record["mode"], REPORTS_ROOT)
     reports_root.mkdir(parents=True, exist_ok=True)
     (reports_root / f"{record['run_id']}.md").write_text(report, encoding="utf-8")
     diagnosis = write_local_diagnosis(output_dir, run_dir)
@@ -939,12 +947,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     run_dir = run_dir_for(run_id)
     if args.accelerator == "none" and args.mode != "probe":
         raise ControllerError("--accelerator none is only allowed for --mode probe")
-    if args.mode == "locked-test":
-        from rulegate.freeze import manifest_sha256, verify_manifest
+    if args.mode in FREEZE_MANIFESTS:
+        from rulegate import freeze, heldout
 
         require_clean_tree()
-        manifest = verify_manifest(REPO_ROOT / FREEZE_MANIFEST)
-        args.freeze_manifest_sha256 = manifest_sha256(manifest)
+        verify = freeze.verify_manifest if args.mode == "locked-test" else heldout.verify_manifest
+        manifest = verify(REPO_ROOT / FREEZE_MANIFESTS[args.mode])
+        args.freeze_manifest_sha256 = freeze.manifest_sha256(manifest)
         check_locked_test_allowed(
             args.freeze_manifest_sha256,
             confirmed=args.confirm_locked_test,
@@ -1042,10 +1051,10 @@ def build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="push a run, wait, download outputs and report")
     run.add_argument("--mode",
                      choices=("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev",
-                              "ext-dev-2", "ext-dev-3", "locked-test"),
+                              "ext-dev-2", "ext-dev-3", "ext-test", "locked-test"),
                      required=True)
     run.add_argument("--confirm-locked-test", action="store_true",
-                     help="required for the one confirmatory run on the 225 locked requests")
+                     help="required for the one run of a frozen test (locked-test, ext-test)")
     run.add_argument("--rerun-reason", default=None,
                      help="locked test only: documented reason after a failed attempt")
     run.add_argument("--commit", default="HEAD", help="RuleGate commit (must be on origin)")

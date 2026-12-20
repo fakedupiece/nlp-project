@@ -1,0 +1,93 @@
+{
+  "analysis": {
+    "h1": "F1(rulegate_v4_v2_3) - F1(full_v2_3); paired bootstrap over requests, 10000 resamples, seed 484654; GO if 95% CI low > -0.05, FAIL if CI high <= -0.05, otherwise INCONCLUSIVE",
+    "h2": "GO if 1 - calls(rulegate_v4_v2_3) / calls(full_v2_3) >= 0.50 on measured ledgers",
+    "invalid_screen": "falls back to all nine policies",
+    "latency": "wall-clock seconds per request, end to end, conditions interleaved",
+    "other_comparisons": "descriptive",
+    "overall": "SUPPORTED requires H1 GO and H2 GO",
+    "primary_metric": "mean of nine Appendix D policy-specific F1 scores",
+    "scoring": "only after the team confirms the labels; corrected labels are reported",
+    "unparsed_verdict": "counts as not violated and is reported"
+  },
+  "conditions": {
+    "ablation_v3_v2_3": "ablation: compact screen v3 + verifier V2.3",
+    "full_v2_3": "matched baseline: all nine policies, verifier V2.3",
+    "old_full_v2": "descriptive: old baseline, verifier V2",
+    "old_rulegate_v1_v2": "descriptive: freeze-v1 RuleGate, screen v1 + verifier V2",
+    "rulegate_v4_v2_3": "primary: compact screen v4 + verifier V2.3",
+    "single_prompting": "reference: one call for all nine policies"
+  },
+  "data": {
+    "labels_sha256": "766e155103d66431c61cd6186ceb2f5de926fbcd6731fba9ac75348177a1db8d",
+    "path": "data/extension/test",
+    "requests": 90,
+    "texts_sha256": "83fa09680967baf7ade11c5445db4a922f1fb6a372233d2807a25e6b94f8db8e"
+  },
+  "freeze_id": "rulegate-freeze-v2",
+  "frozen_on": "2026-12-20",
+  "frozen_source_sha256": {
+    "accounting.py": "fc1596031d0bb2c86d5198a904bf7f9d66ddc5354b4e81bb1744c3f60b420072",
+    "baselines.py": "f2e463801ef321bc52e982bafcd5c27e4b6e9061af4471375f3e14a4218303e6",
+    "bootstrap.py": "70beb9170dae69b2a87b9bd72eb42475fa4678431568be18af86bdc29a4539f9",
+    "data.py": "7c724a1fe9bb5c16348f9110d78c9c875a4bcb741c5b8e913d816ca564a21f16",
+    "decisions.py": "1d144d41383e360bdc531da66ff0fc9aa7b434d018988bc41d4378a29ce73c29",
+    "ext.py": "d5441a82cb444c5093b3a3a6b22973ab7fbdea66a4675d6af810821134caf259",
+    "ext_prompts.py": "ef235e33d4c01f98538eb8883196cb5a7a20be2e1f57ee54be0c406e9e059e08",
+    "heldout.py": "2a3f8785787ebb231031d1aebb126b60915f8ba89e2f321dd282339fe677478c",
+    "jsonreply.py": "228ced02e5750c770f301693ff2f85df268df79534d7c36a6552cea41a1a5131",
+    "methods.py": "7b85311ff980ee4a7f803bffa1c63f1538ad05389af5661bb88f39e0d9dfd0a1",
+    "metrics.py": "1c5fe27f1baa5e7ca48fd7643a50d8e0d6003f64b7c24849d12684003a208da1",
+    "model_backend.py": "56d0956fa24867855f46ebc4cf225faa4cb5a5fa9049008d6c89cc1a0994b9a2",
+    "prompts.py": "85f8f931b3ee0c75a77334a43ab0512ff9eae32b619234bbc67182fb803cb2c0",
+    "schemas.py": "ab3c65dbd9ae501bc9bd2e877ee6278b9ea20c38aaaa908d4468d1f2c5c1103d",
+    "screening.py": "07ffde3ad3d5c85289ec8211e66fa41355fabd9fb6ae3b7ac44ab6c20b5cf12c",
+    "screening_prompts.py": "db69f4c0a50810cc97c4df4ca6cb86092758782cea350c4d0d097f0b0d94f320",
+    "stage3.py": "480cc09875fe9d57f197c23d08ce407657ce52d34a645d65cfd5aea188133c34",
+    "transformers_backend.py": "06bc73801128fd57126de67b973768e329ae20871935ea84dc83e0d4d5d0d792",
+    "verification.py": "d5f5b930487c533919efc8de5708e8b444f1e0f9f52b4218985eccc8de1a8431"
+  },
+  "model": {
+    "do_sample": false,
+    "dtype": "float16",
+    "max_attempts": 1,
+    "max_new_tokens": 128,
+    "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+    "quantization": "none",
+    "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+    "runtime": "Kaggle NvidiaTeslaT4 (2 x Tesla T4), device_map=auto",
+    "screen_max_new_tokens": {
+      "screen_compact_v3": 64,
+      "screen_compact_v4": 64,
+      "screen_v1": 384
+    },
+    "seed": 484654,
+    "temperature": 0.0
+  },
+  "prompts": {
+    "screen_compact_v3": {
+      "sha256": "ecd86801f39efa9a0fb9f5b2eebd7a2837784f831824906af10c726542abf628",
+      "template_id": "action-aware-compact-v3-narrow"
+    },
+    "screen_compact_v4": {
+      "sha256": "396355e1c718c6575929c7da660148473103b61367f71819818a6513d0bb4109",
+      "template_id": "action-aware-compact-v4"
+    },
+    "screen_v1": {
+      "sha256": "0b27e5a161b8c532d66f02e668fb87942754184df9e75d8794a61d159bc5628c",
+      "template_id": "action-aware-screening-v1"
+    },
+    "single_prompting": {
+      "sha256": "1367621111d74e8fc652268b7c755a60430e5c565c24f8f25bc53c64dd2681fc",
+      "template_id": "single-prompting-v2-reimplementation"
+    },
+    "verifier_v2": {
+      "sha256": "bce7616d38f334fcdf8f551cb544f780d311560cae7f90d448ae990c330d3d5a",
+      "template_id": "sequential-both-v2-reimplementation"
+    },
+    "verifier_v2_3": {
+      "sha256": "e180e65f36c1e8302bfea83e941cdbf0744f72976e0d3a2867c04c9df7128303",
+      "template_id": "sequential-both-v2.3-reimplementation"
+    }
+  }
+}

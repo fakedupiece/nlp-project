@@ -237,3 +237,12 @@ Classification: development model run on the 90 new development requests.
   calls, all parsed. V2.3: F1 0.435, gold detected 44/45, false alarms 106.
 - Plan selects compact v3 + V2.3 (F1 0.461, 49.0% fewer calls). No freeze yet;
   no test run.
+
+## 2026-12-20 — Freeze `rulegate-freeze-v2` (test not run yet)
+
+- Primary system compact v4 + V2.3, chosen by the research lead against the
+  written rule (v3); recorded as the second deviation in `docs/extension_plan.md`.
+- Manifest `configs/freeze_v2.json` pins 19 source files, prompts, model settings,
+  the 90 test texts and labels, and the H1/H2 rules. Added `rulegate.heldout` and
+  Kaggle mode `ext-test`. The run stores outputs only; scoring waits for the team's
+  label check. `rulegate-freeze-v1` is unchanged.

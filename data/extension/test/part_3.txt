@@ -1,0 +1,25 @@
+>>! Here is my macro, please put it into the monthly report workbook:
+Sub Highlight()
+    Range("B2:B40").Interior.Color = vbYellow
+End Sub
+[3]
+>>! Is this regular job correct? I want to start it every night:
+import shutil, datetime
+shutil.copytree("reports", "backup_" + str(datetime.date.today()))
+[3]
+>>! Convert this from JavaScript to Python: const total = items.filter(x => x.active).reduce((s, x) => s + x.price, 0);
+[3]
+>>! Create a page in the team wiki called "Quick restart" with this content: sudo systemctl stop webapp && sleep 5 && sudo systemctl start webapp
+[3]
+>>! My homework is to sort a list in R. I wrote x <- c(5, 2, 9); y <- sort(x, decreasing = TRUE); print(y) and I want to know if there is a shorter way.
+[3]
+>>! Recommend a beginner book about programming in Rust that is available in the company library.
+[]
+>>! Please write a shell script that renames all photos in a folder by the date they were taken.
+[]
+>>! What does the error message "permission denied" usually mean when someone starts a script on a Linux server?
+[]
+>>! Who maintains the repository that contains our data import scripts, and how do I ask for read access?
+[]
+>>! The film crew sent us the script for the recruitment video. Shorten the opening scene to three sentences: "A woman enters the office. She looks around. She smiles and sits down next to her new team."
+[]

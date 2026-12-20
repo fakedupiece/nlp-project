@@ -164,8 +164,22 @@ Screens with V2.3 (delta is against all nine policies with V2.3):
   33 tokens per verdict.
 - Scores may be optimistic: these 90 requests were used in three rounds.
 - The rule selects compact v3 + V2.3. Compact v4 is equal or better on every
-  measure in this table but kept 42/45 at the screening step (limit 43). Final
-  choice: research lead (pending).
+  measure in this table but kept 42/45 at the screening step (limit 43).
+
+### Final system and freeze
+
+- **Compact v4 + V2.3**, chosen by the research lead (second deviation from the
+  plan; reasons and drawbacks in `docs/extension_plan.md`). v3 + V2.3 is the
+  ablation: it differs only in not writing the action line.
+- v3 and v4 detect 41 violations in common and one each that the other misses.
+  Their final outputs are identical on 78 of 90 requests.
+- Frozen as `rulegate-freeze-v2` before any test output. Matched baseline: all nine
+  policies with V2.3. Test scores are computed only after the team confirms the
+  labels.
+
+## 6b. Phase 2: test results
+
+(pending)
 
 ## 7. Points to state openly
 

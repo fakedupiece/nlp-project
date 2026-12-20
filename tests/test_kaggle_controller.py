@@ -264,3 +264,17 @@ def test_locked_test_config_carries_manifest_and_confirmation():
     assert config["manifest"] == "configs/freeze_v1.json"
     assert config["freeze_manifest_sha256"] == "f" * 64
     assert "limit" not in config
+
+
+def test_extension_test_uses_freeze_v2_and_the_same_guard(tmp_path, monkeypatch):
+    config = controller.build_run_config(
+        _args(mode="ext-test", model_revision="b" * 40, limit=None), "a" * 40, "run-x")
+    assert config["confirm_locked_test"] is True
+    assert config["manifest"] == "configs/freeze_v2.json"
+    history = tmp_path / "history.jsonl"
+    monkeypatch.setattr(controller, "HISTORY_FILE", history)
+    sha = "f" * 64
+    history.write_text(json.dumps({"run_id": "r1", "mode": "ext-test", "runner_final_status": "ok",
+                                   "freeze_manifest_sha256": sha}) + "\n", encoding="utf-8")
+    with pytest.raises(controller.ControllerError, match="already has a completed"):
+        controller.check_locked_test_allowed(sha, confirmed=True, rerun_reason="again")

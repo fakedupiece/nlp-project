@@ -20,6 +20,8 @@ Modes:
 * ``ext-dev`` - extension-phase prompt selection on the 90 new development
                    requests (``rulegate.ext run-dev``); ``ext-dev-2`` and
                    ``ext-dev-3`` run only the prompts added in that round.
+* ``ext-test`` - one run on the 90 new test requests with freeze-v2
+                   (``rulegate.heldout run-test``); stores outputs, no scores.
 * ``locked-test`` - the single confirmatory Stage 5 run on the 225 locked
                    requests (``rulegate.stage5 run-test``); every setting comes
                    from the frozen manifest and explicit confirmation is required. ``status.json`` in the output directory is the
@@ -48,7 +50,9 @@ from typing import Any, Callable
 
 RUN_CONFIG_JSON = r"""__RULEGATE_RUN_CONFIG__"""
 
-MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", "locked-test")
+MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3",
+         "ext-test", "locked-test")
+FROZEN_MODES = {"ext-test", "locked-test"}  # one run per freeze, settings from the manifest
 # mode -> (module, subcommand) invoked inside the clean pinned checkout.
 MODE_COMMANDS = {
     "smoke-gpu": ("rulegate.stage2", "smoke-gpu"),
@@ -57,6 +61,7 @@ MODE_COMMANDS = {
     "ext-dev": ("rulegate.ext", "run-dev"),
     "ext-dev-2": ("rulegate.ext", "run-dev-round2"),
     "ext-dev-3": ("rulegate.ext", "run-dev-round3"),
+    "ext-test": ("rulegate.heldout", "run-test"),
     "locked-test": ("rulegate.stage5", "run-test"),
 }
 STAGE3_CONDITIONS = {"plain", "action-aware"}
@@ -94,14 +99,14 @@ def load_config(raw: str = RUN_CONFIG_JSON) -> dict[str, Any]:
         if not COMMIT_RE.fullmatch(str(config.get(key, ""))):
             raise ValueError(f"{key} must be a lowercase 40-character commit")
     revision = config.get("model_revision")
-    if mode == "locked-test":
+    if mode in FROZEN_MODES:
         if config.get("confirm_locked_test") is not True:
-            raise ValueError("locked-test requires confirm_locked_test=true")
+            raise ValueError(f"{mode} requires confirm_locked_test=true")
         manifest = config.get("manifest")
         if not isinstance(manifest, str) or not manifest.endswith(".json") or ".." in manifest:
-            raise ValueError("locked-test requires a repository-relative manifest path")
+            raise ValueError(f"{mode} requires a repository-relative manifest path")
     if mode in {
-        "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", "locked-test"
+        "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", *FROZEN_MODES
     } and not COMMIT_RE.fullmatch(str(revision or "")):
         raise ValueError(f"{mode} requires an exact 40-character model_revision")
     if revision not in (None, "resolve") and not COMMIT_RE.fullmatch(str(revision)):
@@ -715,7 +720,7 @@ def main(
                 "--conditions",
                 ",".join(config["conditions"]),
             ]
-        if mode == "locked-test":
+        if mode in FROZEN_MODES:
             # Every model/prompt setting comes from the verified frozen manifest.
             command = [
                 sys.executable,

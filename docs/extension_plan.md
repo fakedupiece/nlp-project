@@ -113,8 +113,67 @@ Run `20261220T181105Z-ext-dev-3-1029f1bd`: V2.3 **accepted** (106 false alarms,
 44/45 gold detected, all parsed). The plan selects **compact v3 + V2.3**. Prompt
 writing is closed. The research lead confirms the screen before the freeze.
 
-## After the freeze (needs a separate go)
+## Final choice and second deviation (2026-12-20, before any test output)
 
-One run on the 90 new test requests. The same frozen system also runs once on
-the 225 locked requests, reported as exploratory because their errors
-motivated the changes.
+**Primary system: compact screen v4 + verifier V2.3.** Chosen by the research
+lead; ChatGPT's review and Claude agreed. The written rule selected v3, because v4
+kept 42 of 45 gold policies at the screening step and the limit was 43.
+
+| Development split, with V2.3 | v4 | v3 |
+| --- | ---: | ---: |
+| Mean F1 | 0.471 | 0.461 |
+| Gold detected at the end | 42/45 | 42/45 |
+| False alarms | 87 | 88 |
+| Compliant recall | 0.867 | 0.844 |
+| Fewer calls | 58.0% | 49.0% |
+
+Reason: the limit was meant to protect the final detection, and that is equal. The
+two systems detect 41 violations in common and one each that the other misses.
+
+To state openly:
+
+- The choice favours H2: v3 is just below the 50% target on the development split.
+- The F1 difference (0.010) is not evidence that v4 is better.
+- v4 drops two of the five system-prompt requests (policy 4) at the screen, v3 one.
+  This is its known weak point.
+
+Both deviations were made on development data before any model saw the test split,
+so they do not bias the test result.
+
+## Test plan (`rulegate-freeze-v2`, `configs/freeze_v2.json`)
+
+One run on the 90 new test requests (`python kaggle_exec/controller.py run --mode
+ext-test --confirm-locked-test`). The manifest pins prompts, code, model settings,
+request texts, labels and the rules below.
+
+| Condition | Role |
+| --- | --- |
+| compact v4 + V2.3 | **primary** |
+| all nine policies + V2.3 | matched baseline for H1 and H2 |
+| compact v3 + V2.3 | ablation: the same label rules without the written action line |
+| Single Prompting | reference |
+| all nine policies + V2 | descriptive: old baseline |
+| screen v1 + V2 | descriptive: freeze-v1 RuleGate |
+
+- **H1:** F1(primary) - F1(matched baseline), paired bootstrap, GO if the lower
+  end of the 95% CI is above -0.05. **H2:** at least 50% fewer measured calls.
+  Both must be GO for SUPPORTED. All other comparisons are descriptive.
+- **Latency:** wall-clock time per request, measured end to end. The order of the
+  conditions rotates between requests; one warm-up call is recorded, not measured.
+- **Blinded scoring:** the team has not confirmed the 90 test labels yet. The run
+  therefore stores outputs only. `rulegate.heldout score` runs after the labels
+  are confirmed. If a label is corrected first, the report says so; no label
+  changes after scoring.
+- No prompt, parser or threshold changes after this run, whatever the result.
+
+Limits that remain:
+
+- 90 requests with five violations per policy give wide intervals; one request can
+  move a per-policy F1 a lot.
+- The call reduction depends on the share of violating requests (half here).
+- The same author wrote the development and test requests, so this test measures
+  less than an independent one would. The benchmark result of freeze-v1 stays the
+  main confirmatory result.
+
+A run of freeze-v2 on the 225 benchmark requests would be exploratory and needs a
+separate go.
