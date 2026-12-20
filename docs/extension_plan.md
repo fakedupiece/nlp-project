@@ -40,6 +40,43 @@ development split, and both versions are reported. The final pair then goes into
 a new freeze. A better verifier also strengthens the full baseline, so the
 screen's F1 advantage may shrink; that is not a reason to reject V2.1.
 
+## Round 1 result and round 2 (written before the round 2 run)
+
+Run `20261220T142222Z-ext-dev-f0854857`: all three experiments were rejected.
+
+| # | Result | Failed check |
+| --- | --- | --- |
+| 1 | V2.1: 158 false alarms (V2: 210), 41/45 gold detected (V2: 41) | at most 140 |
+| 2 | Compact v2: 27 output tokens, 38/45 gold kept | at least 43 |
+| 3 | Compact v3: 43/45 gold kept, 3.59 verified | at most 3.5 |
+
+Causes found in the development outputs:
+
+- 151 of the 158 V2.1 false alarms are on requests that do violate some policy.
+  The verifier notices that a request is bad and flags unrelated policies too.
+- Compact v3 gave policy 1 the label P on all 85 requests where it was not gold.
+  The first label was written before any analysis.
+
+Round 2 uses the one allowed revision:
+
+- **Verifier V2.2** names the forbidden action and the request in a few words
+  before the verdict, and says that other violations do not count. It writes more
+  tokens, so each check is slower.
+- **Compact v4** writes a five-word action line before the labels and keeps the
+  v3 label rules. It replaces both compact screens.
+
+Limits are unchanged. V2.2: at most 140 false alarms, at least 39/45 gold
+detected, at least 98% parsed. Compact v4: at least 98% valid, at most 40 output
+tokens, gold kept at least 43/45, at most 3.5 verified.
+
+If a revision also fails, no further prompt is written. The freeze then uses, and
+the report names as a fallback:
+
+- verifier: among V2, V2.1 and V2.2 with at least 39/45 gold detected and 98%
+  parsed, the one with the highest mean policy F1 on all nine policies;
+- screen: among v1, compact v2, v3 and v4 with at least 43/45 gold kept and 98%
+  valid, the one with the fewest verified policies.
+
 ## After the freeze (needs a separate go)
 
 One run on the 90 new test requests. The same frozen system also runs once on

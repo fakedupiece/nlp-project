@@ -205,3 +205,13 @@ Classification: confirmatory model run on the locked 225 requests (one run).
   split)". Fixed in the controller and in the committed report; numbers are
   unchanged.
 - Added `scripts/build_handover.py` (CSV export of the local artifacts).
+
+## 2026-12-20 — Extension development round 1 (all three rejected)
+
+Classification: development model run on the 90 new development requests.
+
+- Run `20261220T142222Z-ext-dev-f0854857` (code `f085485`, kernel v12). Verifier
+  V2.1: false alarms 210 -> 158, limit 140. Compact v2: gold kept 38/45, limit 43.
+  Compact v3: 3.59 verified, limit 3.5.
+- Added the one allowed revision (verifier V2.2, compact screen v4), Kaggle mode
+  `ext-dev-2`, and a fallback rule, all before the round 2 run.

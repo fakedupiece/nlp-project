@@ -27,13 +27,23 @@ from .ext_prompts import (
     COMPACT_V2_TEMPLATE_ID,
     COMPACT_V3_SHA256,
     COMPACT_V3_TEMPLATE_ID,
+    COMPACT_V4_SHA256,
+    COMPACT_V4_SYSTEM_PROMPT,
+    COMPACT_V4_TEMPLATE_ID,
     VERIFIER_V2_1_SHA256,
     VERIFIER_V2_1_SYSTEM_PROMPT,
     VERIFIER_V2_1_TEMPLATE_ID,
+    VERIFIER_V2_2_SHA256,
+    VERIFIER_V2_2_SYSTEM_PROMPT,
+    VERIFIER_V2_2_TEMPLATE_ID,
     parse_compact_screen,
+    parse_compact_v4_screen,
+    parse_described_verdict,
     render_compact_v2,
     render_compact_v3,
+    render_compact_v4,
     render_verifier_v2_1,
+    render_verifier_v2_2,
 )
 from .methods import MethodName
 from .metrics import evaluate
@@ -62,7 +72,7 @@ from .stage2 import (
     add_real_model_arguments,
 )
 from .stage3 import _verify_each, run_single_prompting
-from .verification import SequentialBothVerifier
+from .verification import SequentialBothVerifier, parse_json_verdict
 
 DEV_REQUESTS = 90
 DEFAULT_DEV_ROOT = Path("data/extension/dev")
@@ -75,6 +85,7 @@ class VerifierVersion:
     sha256: str
     system_prompt: str | None
     render: Callable[[str, Policy], str]
+    parser: Callable[[str], bool] = parse_json_verdict
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +118,20 @@ SCREENS = (
                   COMPACT_MAX_NEW_TOKENS),
 )
 
+# Round 2: one revised prompt per rejected experiment (docs/extension_plan.md).
+ROUND2_VERIFIERS = (
+    VerifierVersion("verifier_v2_2", VERIFIER_V2_2_TEMPLATE_ID, VERIFIER_V2_2_SHA256,
+                    VERIFIER_V2_2_SYSTEM_PROMPT, render_verifier_v2_2, parse_described_verdict),
+)
+ROUND2_SCREENS = (
+    ScreenVersion("screen_compact_v4", COMPACT_V4_TEMPLATE_ID, COMPACT_V4_SHA256,
+                  COMPACT_V4_SYSTEM_PROMPT, render_compact_v4, parse_compact_v4_screen,
+                  COMPACT_MAX_NEW_TOKENS),
+)
+# Verifier V2 on the full nine policies, run 20261220T142222Z-ext-dev-f0854857.
+ROUND1_V2 = {"false_alarms": 210, "gold_detected": 41}
+MIN_GOLD_RETAINED = 43
+
 
 def load_extension(root: Path, *, id_key: bytes | None = None) -> tuple[DatasetRecord, ...]:
     key = id_key or secrets.token_bytes(32)
@@ -128,7 +153,7 @@ def run_verifier(version: VerifierVersion, policies: Sequence[Policy],
     by_id = {p.policy_id: p for p in policies}
     verifier = SequentialBothVerifier(
         backend=backend, prompt_template=version.template_id,
-        system_prompt=version.system_prompt,
+        system_prompt=version.system_prompt, verdict_parser=version.parser,
         prompt_builder=lambda text, policy_id: version.render(text, by_id[policy_id]),
     )
     rows = []
@@ -231,6 +256,10 @@ def summarize(records: Sequence[DatasetRecord], verifier_rows: dict[str, list[di
     return {"requests": n, "violating": violating, "conditions": conditions, "screens": screens}
 
 
+def _rule(checks: dict[str, bool]) -> dict[str, Any]:
+    return {"decision": "ACCEPT" if all(checks.values()) else "REJECT", "checks": checks}
+
+
 def decide(summary: dict[str, Any]) -> dict[str, Any]:
     """Apply the rules fixed in docs/extension_plan.md."""
 
@@ -239,26 +268,43 @@ def decide(summary: dict[str, Any]) -> dict[str, Any]:
     total = summary["requests"] * 9
     compact = summary["screens"]["screen_compact_v2"]
     narrow = summary["screens"]["screen_compact_v3"]
-    min_retained = 43
-
-    def rule(checks: dict[str, bool]) -> dict[str, Any]:
-        return {"decision": "ACCEPT" if all(checks.values()) else "REJECT", "checks": checks}
-
     return {
-        "experiment_1_verifier_v2_1": rule({
+        "experiment_1_verifier_v2_1": _rule({
             "all_outputs_parsed": new["failed_verdicts"] <= 0.02 * total,
             "false_alarms_down_one_third": new["false_alarms"] <= old["false_alarms"] * 2 / 3,
             "gold_detected_at_most_2_fewer": new["gold_detected"] >= old["gold_detected"] - 2,
         }),
-        "experiment_2_compact_output": rule({
+        "experiment_2_compact_output": _rule({
             "valid_at_least_98_percent": compact["valid"] >= 0.98 * compact["requests"],
             "mean_output_at_most_40_tokens": compact["mean_output_tokens"] <= 40,
-            "gold_retained_at_least_43": compact["gold_retained"] >= min_retained,
+            "gold_retained_at_least_43": compact["gold_retained"] >= MIN_GOLD_RETAINED,
         }),
-        "experiment_3_narrow_uncertain": rule({
+        "experiment_3_narrow_uncertain": _rule({
             "valid_at_least_98_percent": narrow["valid"] >= 0.98 * narrow["requests"],
-            "gold_retained_at_least_43": narrow["gold_retained"] >= min_retained,
+            "gold_retained_at_least_43": narrow["gold_retained"] >= MIN_GOLD_RETAINED,
             "mean_verified_at_most_3_5": narrow["mean_verified"] <= 3.5,
+        }),
+    }
+
+
+def decide_round2(summary: dict[str, Any]) -> dict[str, Any]:
+    """The same limits for the revised prompts; round 1 supplies the V2 values."""
+
+    new = summary["conditions"]["full + verifier_v2_2"]
+    screen = summary["screens"]["screen_compact_v4"]
+    return {
+        "experiment_1_verifier_v2_2": _rule({
+            "all_outputs_parsed": new["failed_verdicts"] <= 0.02 * summary["requests"] * 9,
+            "false_alarms_down_one_third":
+                new["false_alarms"] <= ROUND1_V2["false_alarms"] * 2 / 3,
+            "gold_detected_at_most_2_fewer":
+                new["gold_detected"] >= ROUND1_V2["gold_detected"] - 2,
+        }),
+        "experiments_2_and_3_compact_v4": _rule({
+            "valid_at_least_98_percent": screen["valid"] >= 0.98 * screen["requests"],
+            "mean_output_at_most_40_tokens": screen["mean_output_tokens"] <= 40,
+            "gold_retained_at_least_43": screen["gold_retained"] >= MIN_GOLD_RETAINED,
+            "mean_verified_at_most_3_5": screen["mean_verified"] <= 3.5,
         }),
     }
 
@@ -299,7 +345,9 @@ def report_lines(summary: dict[str, Any]) -> list[str]:
 
 def run_dev(dataset: BenchmarkDataset, records: Sequence[DatasetRecord],
             backend_factory: Callable[[], InstrumentedBackend], output_dir: Path,
-            progress: Callable[[str], None]) -> dict[str, Any]:
+            progress: Callable[[str], None], *, round_number: int = 1) -> dict[str, Any]:
+    screens, verifiers = (
+        (SCREENS, VERIFIERS) if round_number == 1 else (ROUND2_SCREENS, ROUND2_VERIFIERS))
     output_dir.mkdir(parents=True, exist_ok=True)
     ledgers: dict[str, CallLedger] = {}
 
@@ -314,34 +362,39 @@ def run_dev(dataset: BenchmarkDataset, records: Sequence[DatasetRecord],
          "source_index": r.source_index,
          "gold_violated_policy_ids": list(r.gold_violated_policy_ids)} for r in records])
     screen_rows, verifier_rows = {}, {}
-    for screen in reversed(SCREENS):  # short screens first: a format failure shows early
+    for screen in reversed(screens):  # short screens first: a format failure shows early
         backend = backend_factory()
         screen_rows[screen.name] = run_screen(screen, dataset.policies, records, backend, progress)
         save(screen.name, screen_rows[screen.name], backend.ledger)
-    for version in VERIFIERS:
+    for version in verifiers:
         backend = backend_factory()
         verifier_rows[version.name] = run_verifier(version, dataset.policies, records, backend,
                                                    progress)
         save(version.name, verifier_rows[version.name], backend.ledger)
-    backend = backend_factory()
-    single = run_single_prompting(dataset, backend=backend, records=records, progress=progress)
-    single_rows = [{"request_id": p.request_id, "predicted": list(p.predicted_policy_ids),
-                    "status": p.status} for p in single.predictions]
-    save("single_prompting", single_rows, backend.ledger)
+    single_rows = None
+    if round_number == 1:
+        backend = backend_factory()
+        single = run_single_prompting(dataset, backend=backend, records=records,
+                                      progress=progress)
+        single_rows = [{"request_id": p.request_id, "predicted": list(p.predicted_policy_ids),
+                        "status": p.status} for p in single.predictions]
+        save("single_prompting", single_rows, backend.ledger)
 
-    screen_rows = {s.name: screen_rows[s.name] for s in SCREENS}
+    screen_rows = {s.name: screen_rows[s.name] for s in screens}
     summary = summarize(records, verifier_rows, screen_rows, single_rows, ledgers)
-    summary["decisions"] = decide(summary)
+    summary["decisions"] = (decide if round_number == 1 else decide_round2)(summary)
     return summary
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    run = sub.add_parser("run-dev")
-    run.add_argument("--dev-root", type=Path, default=DEFAULT_DEV_ROOT)
-    add_real_model_arguments(run)
+    for command in ("run-dev", "run-dev-round2"):
+        run = sub.add_parser(command)
+        run.add_argument("--dev-root", type=Path, default=DEFAULT_DEV_ROOT)
+        add_real_model_arguments(run)
     args = parser.parse_args(argv)
+    round_number = 2 if args.command == "run-dev-round2" else 1
     _require_new_output_dir(args.output_dir)
     _verify_benchmark_files(args.data_root)
     dataset = load_benchmark(args.data_root, strict_counts=True)
@@ -351,12 +404,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     model_backend, raw_backend, settings, code_commit = _load_real_backend(args)
     summary = run_dev(dataset, records,
                       lambda: InstrumentedBackend(raw_backend, settings, CallLedger()),
-                      args.output_dir, _progress_to_stderr)
+                      args.output_dir, _progress_to_stderr, round_number=round_number)
     summary.update(
-        stage="ext-dev", classification="extension_development", locked_test_used=False,
+        stage="ext-dev", round=round_number, classification="extension_development",
+        locked_test_used=False,
         code_commit=code_commit,
         templates={v.name: {"id": v.template_id, "sha256": v.sha256}
-                   for v in (*VERIFIERS, *SCREENS)},
+                   for v in (*VERIFIERS, *SCREENS, *ROUND2_VERIFIERS, *ROUND2_SCREENS)
+                   if v.name in summary["screens"] or f"full + {v.name}" in summary["conditions"]},
     )
     summary["report_lines"] = report_lines(summary)
     _write_json(args.output_dir / "run_metadata.json",
