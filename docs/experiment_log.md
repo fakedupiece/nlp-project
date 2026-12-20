@@ -250,3 +250,18 @@ Classification: development model run on the 90 new development requests.
   labels in chat ("Etiketler onaylı") while the run was in progress and before
   any score was computed. No label was changed; the frozen label hash still
   matches. `review.csv` itself holds no per-row marks.
+
+## 2026-12-20 — Held-out extension test (freeze-v2): SUPPORTED
+
+Classification: confirmatory run on the 90 new held-out requests, scored once
+after the team's label confirmation.
+
+- Run `20261220T201404Z-ext-test-12ad4b55` (code `12ad4b5`, kernel v15), six
+  conditions, 2,829 calls, all parsed, no invalid screens, 6,820 s.
+- Primary rulegate_v4_v2_3 vs full_v2_3: F1 0.416 vs 0.354, delta +0.062
+  [+0.020, +0.103] (H1 GO); 57.2% fewer calls (H2 GO); 11.7 vs 25.5 s/request.
+- Ablation v3 + V2.3: +0.034 [+0.009, +0.063], 51.0% fewer calls. Old v1 + V2
+  vs old full V2: +0.034, 53.7% fewer calls. Single Prompting F1 0.401,
+  compliant recall 0.333.
+- Score: `results/extension_test/20261220T201404Z-ext-test-12ad4b55-score.md`.
+  No prompt changes after this result.

@@ -179,7 +179,46 @@ Screens with V2.3 (delta is against all nine policies with V2.3):
 
 ## 6b. Phase 2: test results
 
-(pending)
+Run `20261220T201404Z-ext-test-12ad4b55` (freeze `rulegate-freeze-v2`, code
+`12ad4b5`, kernel v15), one run on the 90 held-out requests. All calls parsed,
+no invalid screens. Labels were confirmed by the team before scoring and match
+the frozen labels. Latency is real end-to-end wall-clock time per request.
+
+| Condition | Mean F1 | Exact match | Compliant recall | Gold detected | False alarms | Calls/request | s/request |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| full_v2_3 (matched baseline) | 0.354 | 0.489 | 0.822 | 41/45 | 128 | 9.00 | 25.45 |
+| **rulegate_v4_v2_3 (primary)** | **0.416** | 0.589 | 0.933 | 39/45 | 97 | 3.86 | 11.74 |
+| ablation_v3_v2_3 | 0.388 | 0.578 | 0.933 | 40/45 | 105 | 4.41 | 12.44 |
+| single_prompting | 0.401 | 0.278 | 0.333 | 42/45 | 127 | 1.00 | 1.40 |
+| old_full_v2 | 0.264 | 0.411 | 0.733 | 43/45 | 215 | 9.00 | 7.07 |
+| old_rulegate_v1_v2 | 0.298 | 0.511 | 0.911 | 42/45 | 173 | 4.17 | 15.98 |
+
+| Comparison | Delta F1 [95% CI] | H1 | Fewer calls | H2 |
+| --- | --- | --- | ---: | --- |
+| primary vs full_v2_3 (decides) | +0.062 [+0.020, +0.103] | GO | 57.2% | GO |
+| ablation vs full_v2_3 | +0.034 [+0.009, +0.063] | GO | 51.0% | GO |
+| old RuleGate vs old full (V2) | +0.034 [+0.013, +0.054] | GO | 53.7% | GO |
+
+Result: **SUPPORTED** on the new held-out set. RuleGate v4 + V2.3 is not worse
+than (in fact above) the matched all-policy baseline and uses 57% fewer calls,
+2.2x faster end to end.
+
+How to read it:
+
+- The gain comes from fewer false alarms (97 vs 128), at a cost of 2 more missed
+  violations (39/45 vs 41/45).
+- V2.3 helps every architecture: old full V2 0.264 -> full V2.3 0.354.
+- Single Prompting is close on F1 (0.401) with one call, but calls 2/3 of
+  compliant requests violating (compliant recall 0.333). Same pattern as on the
+  225 requests.
+- v4 vs v3 on test: v4 higher F1 (0.416 vs 0.388) and fewer calls, as in dev.
+- The old system (screen v1 + V2) passes H2 here (53.7%) but failed it on the
+  225 requests: the new data has fewer policies per request.
+- Limits: 90 requests, one author for dev and test data, labels made with AI
+  help and checked by the team, V2.3 and v4 were chosen on dev. The freeze-v1
+  result on the paper's 225 requests (H1 GO, H2 FAIL, NOT SUPPORTED) stays the
+  confirmatory result for the original benchmark. No prompt was changed after
+  this test.
 
 ## 7. Points to state openly
 
