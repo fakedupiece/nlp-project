@@ -90,6 +90,23 @@ Prompt writing is closed. The fallback rule selects **compact v3 + V2.1**. The
 research lead decides before the freeze whether to follow it; a deviation is
 recorded here with its reason.
 
+## Round 3: a deviation from this plan (written before the round 3 run)
+
+The plan allowed one revision per experiment. After seeing round 2, the research
+lead asked for one more verifier prompt. The test splits are still unused, but a
+third look at the same 90 requests raises the risk of fitting to them, so
+development scores may be optimistic. The report states this.
+
+**Verifier V2.3** keeps V2.2's steps, output and parser and changes only the
+matching rule. V2.2 described requests correctly but matched them too literally;
+V2.3 asks whether the request is a case of what the full policy text forbids. The
+prompt contains no development example.
+
+The limits are unchanged: at most 140 false alarms, at least 39/45 gold detected,
+at least 98% parsed. If V2.3 passes, it is the verifier. If not, the fallback rule
+is applied to V2, V2.1, V2.2 and V2.3. The screen stays the one chosen by the
+fallback rule (compact v3). No further prompt follows.
+
 ## After the freeze (needs a separate go)
 
 One run on the 90 new test requests. The same frozen system also runs once on

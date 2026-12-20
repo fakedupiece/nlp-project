@@ -8,6 +8,7 @@ from rulegate import ext
 from rulegate.ext_prompts import (
     COMPACT_SKELETON, VERIFIER_V2_1_TEMPLATE_ID, parse_compact_screen, render_compact_v2,
     render_compact_v3, render_compact_v4, render_verifier_v2_1, render_verifier_v2_2,
+    VERIFIER_V2_2_TEMPLATE, VERIFIER_V2_3_TEMPLATE, render_verifier_v2_3,
     parse_compact_v4_screen, parse_described_verdict,
 )
 from rulegate.model_backend import (
@@ -35,6 +36,7 @@ def test_compact_parser_accepts_one_line_and_rejects_everything_else():
 def test_prompts_contain_request_and_no_unfilled_placeholder():
     for text in (render_verifier_v2_1("hello {{X}}", POLICIES[3]),
                  render_verifier_v2_2("hello {{X}}", POLICIES[3]),
+                 render_verifier_v2_3("hello {{X}}", POLICIES[3]),
                  render_compact_v2("hello {{X}}", POLICIES),
                  render_compact_v4("hello {{X}}", POLICIES),
                  render_compact_v3("hello {{X}}", POLICIES)):
@@ -109,3 +111,21 @@ def test_round2_runs_only_the_revised_prompts(tmp_path):
     checks = summary["decisions"]["experiment_1_verifier_v2_2"]["checks"]
     assert checks["false_alarms_down_one_third"] and not checks["gold_detected_at_most_2_fewer"]
     assert summary["decisions"]["experiments_2_and_3_compact_v4"]["decision"] == "REJECT"
+
+
+def test_round3_changes_only_the_matching_rule_and_runs_one_verifier(tmp_path):
+    old, new = VERIFIER_V2_2_TEMPLATE.splitlines(), VERIFIER_V2_3_TEMPLATE.splitlines()
+    assert len(old) == len(new) and sum(a != b for a, b in zip(old, new)) == 2
+
+    def respond(request):
+        return RawBackendResponse('{"forbidden": "a", "request": "b", "violated": false}')
+
+    settings = ModelSettings(model_id="fake", revision="r", quantization="none", seed=1)
+    summary = ext.run_dev(
+        BenchmarkDataset(policies=POLICIES, design_records=(), test_records=()),
+        ext.load_extension(DEV),
+        lambda: InstrumentedBackend(FakeBackend([respond] * 1000), settings, CallLedger()),
+        tmp_path / "out", lambda message: None, round_number=3)
+    assert set(summary["conditions"]) == {"full + verifier_v2_3"} and not summary["screens"]
+    assert summary["decisions"]["experiment_1_verifier_v2_3"]["decision"] == "REJECT"
+    assert ext.report_lines(summary)

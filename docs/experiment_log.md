@@ -225,3 +225,6 @@ Classification: development model run on the 90 new development requests.
   31/45, limit 39. Compact v4: 2.78 verified, gold kept 42/45, limit 43.
 - Fallback rule selects compact v3 + V2.1. No freeze yet; no test run.
 - Added `scripts/compose_ext_dev.py` (all screen x verifier combinations).
+- Deviation, on the research lead's request: one more verifier prompt (V2.3,
+  matching rule only), Kaggle mode `ext-dev-3`, limits unchanged, written before
+  its run.

@@ -18,8 +18,8 @@ Modes:
 * ``stage3-design`` - screening conditions on the design split
                    (``rulegate.stage3 run-design``).
 * ``ext-dev`` - extension-phase prompt selection on the 90 new development
-                   requests (``rulegate.ext run-dev``); ``ext-dev-2`` runs only
-                   the revised round-2 prompts.
+                   requests (``rulegate.ext run-dev``); ``ext-dev-2`` and
+                   ``ext-dev-3`` run only the prompts added in that round.
 * ``locked-test`` - the single confirmatory Stage 5 run on the 225 locked
                    requests (``rulegate.stage5 run-test``); every setting comes
                    from the frozen manifest and explicit confirmation is required. ``status.json`` in the output directory is the
@@ -48,7 +48,7 @@ from typing import Any, Callable
 
 RUN_CONFIG_JSON = r"""__RULEGATE_RUN_CONFIG__"""
 
-MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev", "ext-dev-2", "locked-test")
+MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", "locked-test")
 # mode -> (module, subcommand) invoked inside the clean pinned checkout.
 MODE_COMMANDS = {
     "smoke-gpu": ("rulegate.stage2", "smoke-gpu"),
@@ -56,6 +56,7 @@ MODE_COMMANDS = {
     "stage3-design": ("rulegate.stage3", "run-design"),
     "ext-dev": ("rulegate.ext", "run-dev"),
     "ext-dev-2": ("rulegate.ext", "run-dev-round2"),
+    "ext-dev-3": ("rulegate.ext", "run-dev-round3"),
     "locked-test": ("rulegate.stage5", "run-test"),
 }
 STAGE3_CONDITIONS = {"plain", "action-aware"}
@@ -100,7 +101,7 @@ def load_config(raw: str = RUN_CONFIG_JSON) -> dict[str, Any]:
         if not isinstance(manifest, str) or not manifest.endswith(".json") or ".." in manifest:
             raise ValueError("locked-test requires a repository-relative manifest path")
     if mode in {
-        "run-design", "stage3-design", "ext-dev", "ext-dev-2", "locked-test"
+        "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3", "locked-test"
     } and not COMMIT_RE.fullmatch(str(revision or "")):
         raise ValueError(f"{mode} requires an exact 40-character model_revision")
     if revision not in (None, "resolve") and not COMMIT_RE.fullmatch(str(revision)):

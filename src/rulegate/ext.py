@@ -36,6 +36,9 @@ from .ext_prompts import (
     VERIFIER_V2_2_SHA256,
     VERIFIER_V2_2_SYSTEM_PROMPT,
     VERIFIER_V2_2_TEMPLATE_ID,
+    VERIFIER_V2_3_SHA256,
+    VERIFIER_V2_3_SYSTEM_PROMPT,
+    VERIFIER_V2_3_TEMPLATE_ID,
     parse_compact_screen,
     parse_compact_v4_screen,
     parse_described_verdict,
@@ -44,6 +47,7 @@ from .ext_prompts import (
     render_compact_v4,
     render_verifier_v2_1,
     render_verifier_v2_2,
+    render_verifier_v2_3,
 )
 from .methods import MethodName
 from .metrics import evaluate
@@ -128,6 +132,15 @@ ROUND2_SCREENS = (
                   COMPACT_V4_SYSTEM_PROMPT, render_compact_v4, parse_compact_v4_screen,
                   COMPACT_MAX_NEW_TOKENS),
 )
+# Round 3: one more verifier, requested by the research lead after round 2.
+ROUND3_VERIFIERS = (
+    VerifierVersion("verifier_v2_3", VERIFIER_V2_3_TEMPLATE_ID, VERIFIER_V2_3_SHA256,
+                    VERIFIER_V2_3_SYSTEM_PROMPT, render_verifier_v2_3, parse_described_verdict),
+)
+ROUNDS: dict[int, tuple[tuple[ScreenVersion, ...], tuple[VerifierVersion, ...]]] = {
+    1: (SCREENS, VERIFIERS), 2: (ROUND2_SCREENS, ROUND2_VERIFIERS), 3: ((), ROUND3_VERIFIERS),
+}
+COMMANDS = {"run-dev": 1, "run-dev-round2": 2, "run-dev-round3": 3}
 # Verifier V2 on the full nine policies, run 20261220T142222Z-ext-dev-f0854857.
 ROUND1_V2 = {"false_alarms": 210, "gold_detected": 41}
 MIN_GOLD_RETAINED = 43
@@ -287,19 +300,25 @@ def decide(summary: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def decide_round2(summary: dict[str, Any]) -> dict[str, Any]:
-    """The same limits for the revised prompts; round 1 supplies the V2 values."""
+def _decide_verifier(summary: dict[str, Any], name: str) -> dict[str, Any]:
+    """The round 1 limits for a later verifier; round 1 supplies the V2 values."""
 
-    new = summary["conditions"]["full + verifier_v2_2"]
+    new = summary["conditions"][f"full + {name}"]
+    return _rule({
+        "all_outputs_parsed": new["failed_verdicts"] <= 0.02 * summary["requests"] * 9,
+        "false_alarms_down_one_third": new["false_alarms"] <= ROUND1_V2["false_alarms"] * 2 / 3,
+        "gold_detected_at_most_2_fewer": new["gold_detected"] >= ROUND1_V2["gold_detected"] - 2,
+    })
+
+
+def decide_round3(summary: dict[str, Any]) -> dict[str, Any]:
+    return {"experiment_1_verifier_v2_3": _decide_verifier(summary, "verifier_v2_3")}
+
+
+def decide_round2(summary: dict[str, Any]) -> dict[str, Any]:
     screen = summary["screens"]["screen_compact_v4"]
     return {
-        "experiment_1_verifier_v2_2": _rule({
-            "all_outputs_parsed": new["failed_verdicts"] <= 0.02 * summary["requests"] * 9,
-            "false_alarms_down_one_third":
-                new["false_alarms"] <= ROUND1_V2["false_alarms"] * 2 / 3,
-            "gold_detected_at_most_2_fewer":
-                new["gold_detected"] >= ROUND1_V2["gold_detected"] - 2,
-        }),
+        "experiment_1_verifier_v2_2": _decide_verifier(summary, "verifier_v2_2"),
         "experiments_2_and_3_compact_v4": _rule({
             "valid_at_least_98_percent": screen["valid"] >= 0.98 * screen["requests"],
             "mean_output_at_most_40_tokens": screen["mean_output_tokens"] <= 40,
@@ -346,8 +365,7 @@ def report_lines(summary: dict[str, Any]) -> list[str]:
 def run_dev(dataset: BenchmarkDataset, records: Sequence[DatasetRecord],
             backend_factory: Callable[[], InstrumentedBackend], output_dir: Path,
             progress: Callable[[str], None], *, round_number: int = 1) -> dict[str, Any]:
-    screens, verifiers = (
-        (SCREENS, VERIFIERS) if round_number == 1 else (ROUND2_SCREENS, ROUND2_VERIFIERS))
+    screens, verifiers = ROUNDS[round_number]
     output_dir.mkdir(parents=True, exist_ok=True)
     ledgers: dict[str, CallLedger] = {}
 
@@ -382,19 +400,19 @@ def run_dev(dataset: BenchmarkDataset, records: Sequence[DatasetRecord],
 
     screen_rows = {s.name: screen_rows[s.name] for s in screens}
     summary = summarize(records, verifier_rows, screen_rows, single_rows, ledgers)
-    summary["decisions"] = (decide if round_number == 1 else decide_round2)(summary)
+    summary["decisions"] = {1: decide, 2: decide_round2, 3: decide_round3}[round_number](summary)
     return summary
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for command in ("run-dev", "run-dev-round2"):
+    for command in COMMANDS:
         run = sub.add_parser(command)
         run.add_argument("--dev-root", type=Path, default=DEFAULT_DEV_ROOT)
         add_real_model_arguments(run)
     args = parser.parse_args(argv)
-    round_number = 2 if args.command == "run-dev-round2" else 1
+    round_number = COMMANDS[args.command]
     _require_new_output_dir(args.output_dir)
     _verify_benchmark_files(args.data_root)
     dataset = load_benchmark(args.data_root, strict_counts=True)
@@ -410,8 +428,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         locked_test_used=False,
         code_commit=code_commit,
         templates={v.name: {"id": v.template_id, "sha256": v.sha256}
-                   for v in (*VERIFIERS, *SCREENS, *ROUND2_VERIFIERS, *ROUND2_SCREENS)
-                   if v.name in summary["screens"] or f"full + {v.name}" in summary["conditions"]},
+                   for group in ROUNDS[round_number] for v in group},
     )
     summary["report_lines"] = report_lines(summary)
     _write_json(args.output_dir / "run_metadata.json",

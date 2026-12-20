@@ -1,4 +1,4 @@
-"""Combine the two development rounds: every screen with every verifier.
+"""Combine the development rounds: every screen with every verifier.
 
 Rounds use different random request IDs, so rows are matched by source file and
 index. Seconds are summed call times, not an end-to-end measurement.
@@ -14,7 +14,7 @@ from rulegate.bootstrap import paired_bootstrap_delta_f1
 from rulegate.metrics import evaluate
 
 SCREENS = ("screen_v1", "screen_compact_v2", "screen_compact_v3", "screen_compact_v4")
-VERIFIERS = ("verifier_v2", "verifier_v2_1", "verifier_v2_2")
+VERIFIERS = ("verifier_v2", "verifier_v2_1", "verifier_v2_2", "verifier_v2_3")
 
 
 def load(artifacts: Path, rows: dict, seconds: dict, gold: dict) -> None:
@@ -70,7 +70,7 @@ def main() -> None:
     n = len(keys)
     line("-", "single prompting", rows["single_prompting"], 1.0,
          sum(seconds["single_prompting"].values()) / n, None)
-    for verifier in VERIFIERS:
+    for verifier in (v for v in VERIFIERS if v in rows):
         full = [sorted(rows[verifier][k]) for k in keys]
         line("none (full)", verifier, rows[verifier], 9.0,
              sum(seconds[verifier].values()) / n, None)
