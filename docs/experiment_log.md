@@ -246,3 +246,7 @@ Classification: development model run on the 90 new development requests.
   the 90 test texts and labels, and the H1/H2 rules. Added `rulegate.heldout` and
   Kaggle mode `ext-test`. The run stores outputs only; scoring waits for the team's
   label check. `rulegate-freeze-v1` is unchanged.
+- Label check: the research lead reported the team's confirmation of all 90 test
+  labels in chat ("Etiketler onaylı") while the run was in progress and before
+  any score was computed. No label was changed; the frozen label hash still
+  matches. `review.csv` itself holds no per-row marks.

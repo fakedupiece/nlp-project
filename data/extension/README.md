@@ -1,4 +1,4 @@
-# RuleGate extension set (frozen in `rulegate-freeze-v2`; team label check pending)
+# RuleGate extension set (frozen in `rulegate-freeze-v2`; labels confirmed by the team)
 
 180 new requests for the final phase, because the official 225-request test was
 already used. Same nine policies and the same file format as the benchmark.
