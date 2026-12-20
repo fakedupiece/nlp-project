@@ -125,8 +125,47 @@ all nine policies with the same verifier, 95% paired bootstrap):
   kept on 47 of 85 non-gold requests instead of 85.
 - V2.2 writes 32 tokens per verdict (V2: 7), so each check is about 3.5 times
   slower.
-- The fallback rule selects compact v3 + V2.1. Final choice: research lead
-  (pending).
+- After this round the fallback rule pointed to compact v3 + V2.1.
+
+### Round 3 (run `20261220T181105Z-ext-dev-3-1029f1bd`, code `1029f1b`)
+
+A deviation from the plan: the research lead asked for one more verifier prompt.
+V2.3 changes only V2.2's matching rule. 810 calls, all parsed. **Accepted**: it
+passed every limit (106 false alarms, limit 140; 44/45 gold detected, limit 39).
+
+Verifiers on all nine policies:
+
+| Verifier | F1 | Gold detected | False alarms | Compliant recall | s/request |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V2 (freeze-v1) | 0.250 | 41/45 | 210 | 0.733 | 6.49 |
+| V2.1 | 0.300 | 41/45 | 158 | 0.844 | 6.73 |
+| V2.2 | 0.559 | 31/45 | 29 | 0.933 | 23.77 |
+| **V2.3** | 0.435 | 44/45 | 106 | 0.778 | 25.09 |
+
+Screens with V2.3 (delta is against all nine policies with V2.3):
+
+| Screen | F1 | Delta F1 [95% CI] | Gold detected | False alarms | Compliant recall | Fewer calls | s/request |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| v1 | 0.433 | -0.002 [-0.041, +0.030] | 41/45 | 97 | 0.844 | 54.9% | 21.85 |
+| compact v2 | 0.436 | +0.001 [-0.043, +0.043] | 38/45 | 83 | 0.911 | 59.0% | 10.10 |
+| compact v3 | 0.461 | +0.026 [-0.002, +0.059] | 42/45 | 88 | 0.844 | 49.0% | 12.58 |
+| compact v4 | 0.471 | +0.036 [+0.006, +0.073] | 42/45 | 87 | 0.867 | 58.0% | 11.33 |
+| Single Prompting | 0.453 | - | 42/45 | 100 | 0.333 | 88.9% | 1.23 |
+
+- V2.3 has the best detection of the four verifiers and half the false alarms of
+  V2. Its F1 is below V2.2's, which misses 14 violations.
+- F1 is now level with Single Prompting (a gap of 0.01 to 0.02 on 90 requests is
+  not evidence of a difference). The clear difference is compliant recall: 0.84 to
+  0.87 against 0.33.
+- 93 of 106 false alarms are still on violating requests, mostly policies 4, 6
+  and 7; policies 6 and 7 cover almost the same data.
+- Latency: both RuleGate variants take about half the time of their own full
+  baseline, but longer than the old full baseline (6.49 s), because V2.3 writes
+  33 tokens per verdict.
+- Scores may be optimistic: these 90 requests were used in three rounds.
+- The rule selects compact v3 + V2.3. Compact v4 is equal or better on every
+  measure in this table but kept 42/45 at the screening step (limit 43). Final
+  choice: research lead (pending).
 
 ## 7. Points to state openly
 
@@ -134,7 +173,7 @@ all nine policies with the same verifier, 95% paired bootstrap):
   (0.194) is far below the paper's 0.364.
 - Single Prompting had the best F1 on the 225 requests (0.322) with one call,
   but marked only 5 of 119 compliant requests as fully compliant.
-- The V2.1 verifier is no longer the paper's method as literally described; it
+- The V2.3 verifier is no longer the paper's method as literally described; it
   is our modified version and is applied to every compared condition.
 - AI tools wrote much of the code, the new data and its labels.
 - Our primary F1 is the paper's Appendix D per-policy score, not standard

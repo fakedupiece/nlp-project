@@ -107,6 +107,12 @@ at least 98% parsed. If V2.3 passes, it is the verifier. If not, the fallback ru
 is applied to V2, V2.1, V2.2 and V2.3. The screen stays the one chosen by the
 fallback rule (compact v3). No further prompt follows.
 
+### Round 3 result
+
+Run `20261220T181105Z-ext-dev-3-1029f1bd`: V2.3 **accepted** (106 false alarms,
+44/45 gold detected, all parsed). The plan selects **compact v3 + V2.3**. Prompt
+writing is closed. The research lead confirms the screen before the freeze.
+
 ## After the freeze (needs a separate go)
 
 One run on the 90 new test requests. The same frozen system also runs once on

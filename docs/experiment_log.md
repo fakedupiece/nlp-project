@@ -228,3 +228,12 @@ Classification: development model run on the 90 new development requests.
 - Deviation, on the research lead's request: one more verifier prompt (V2.3,
   matching rule only), Kaggle mode `ext-dev-3`, limits unchanged, written before
   its run.
+
+## 2026-12-20 — Extension development round 3 (V2.3 accepted)
+
+Classification: development model run on the 90 new development requests.
+
+- Run `20261220T181105Z-ext-dev-3-1029f1bd` (code `1029f1b`, kernel v14), 810
+  calls, all parsed. V2.3: F1 0.435, gold detected 44/45, false alarms 106.
+- Plan selects compact v3 + V2.3 (F1 0.461, 49.0% fewer calls). No freeze yet;
+  no test run.

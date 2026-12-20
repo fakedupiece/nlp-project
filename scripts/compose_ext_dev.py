@@ -43,8 +43,11 @@ def load(artifacts: Path, rows: dict, seconds: dict, gold: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("artifacts", type=Path, nargs="+")
+    parser.add_argument("--verifiers", nargs="+", choices=VERIFIERS, default=VERIFIERS,
+                        help="limit the table; separate processes can share the work")
+    args = parser.parse_args()
     rows, seconds, gold = {}, {}, {}
-    for artifacts in parser.parse_args().artifacts:
+    for artifacts in args.artifacts:
         load(artifacts, rows, seconds, gold)
     keys = sorted(gold)
     golds = [sorted(gold[k]) for k in keys]
@@ -70,7 +73,7 @@ def main() -> None:
     n = len(keys)
     line("-", "single prompting", rows["single_prompting"], 1.0,
          sum(seconds["single_prompting"].values()) / n, None)
-    for verifier in (v for v in VERIFIERS if v in rows):
+    for verifier in (v for v in args.verifiers if v in rows):
         full = [sorted(rows[verifier][k]) for k in keys]
         line("none (full)", verifier, rows[verifier], 9.0,
              sum(seconds[verifier].values()) / n, None)
