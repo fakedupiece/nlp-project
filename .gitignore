@@ -16,3 +16,7 @@ results/**/raw/
 results/dev/runs/
 results/test/
 .env
+
+# Analyst export: contains benchmark text and raw responses (scripts/build_handover.py).
+handover/
+handover.zip

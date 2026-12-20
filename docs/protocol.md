@@ -1,7 +1,9 @@
 # RuleGate Stage 0/1 protocol
 
-Status: protocol and CPU evaluation infrastructure only. No pretrained model was
-loaded and no model inference was run on the 225 locked requests.
+Status (2026-12-20): carried out. The text below is the protocol as written
+before any model run; later changes are under Amendments. The locked test ran
+once on 2026-11-11: H1 GO, H2 FAIL, overall NOT SUPPORTED
+(`docs/stage5_status.md`). Current prompt versions: `docs/prompt_versions.md`.
 
 ## Research question and fixed architecture
 

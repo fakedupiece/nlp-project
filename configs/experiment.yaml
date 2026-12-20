@@ -1,6 +1,6 @@
 project:
   name: RuleGate
-  stage: "freeze-v1"  # Stage 2 GO, Stage 3 GO; see configs/freeze_v1.json
+  stage: "stage5-complete"  # H1 GO, H2 FAIL: NOT SUPPORTED; docs/stage5_status.md
   inference_enabled: false
   design_inference_enabled: true  # Kaggle runner, design split only.
   locked_test_inference_enabled: false  # rulegate.stage5 only, once per freeze

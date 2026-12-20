@@ -99,7 +99,7 @@ profile of the paper's Llama-3.1-8B S.P. with Both (exact author prompts are
 unpublished). H1 compares RuleGate with our own full baseline under the same
 frozen verifier.
 
-## Screening v1 — `plain-screening-v1`, `action-aware-screening-v1` (Stage 3, not yet run)
+## Screening v1 — `plain-screening-v1`, `action-aware-screening-v1` (frozen; used in Stage 3 and Stage 5)
 
 RuleGate's own method, so these are new templates rather than
 reimplementations. Shared: a screening system message (separate from the

@@ -185,3 +185,23 @@ Classification: development model run on the design split only.
   `locked-test` with a one-run-per-freeze guard, and the pre-registered plan
   `docs/frozen_protocol.md`. Stage 3 runners now accept explicit records.
 - 175 CPU tests passed. Locked-test inference: `NOT RUN`.
+
+## 2026-11-11 — Stage 5 locked test (H1 GO, H2 FAIL, NOT SUPPORTED)
+
+Classification: confirmatory model run on the locked 225 requests (one run).
+
+- Run `20261111T175000Z-locked-test-3630ff75` (code `3630ff7`, kernel v11,
+  freeze `rulegate-freeze-v1`): 4,774 calls, all parsed, 0 invalid screens.
+- Action-aware vs full: ΔF1 +0.029, 95% CI [+0.016, +0.040] (H1 GO); 1,195 vs
+  2,025 calls, 40.99% fewer (H2 FAIL, threshold 50%). Overall NOT SUPPORTED.
+- Mean policy F1: Single 0.322, full 0.194, plain 0.230, action-aware 0.223.
+- Details and caveats: `docs/stage5_status.md`.
+
+## 2026-12-20 — Documentation catch-up and analyst export
+
+- Recorded the locked-test result and updated status documents that still
+  described Stage 5 as pending. No model run and no change to frozen code.
+- The controller labelled locked-test tables "Stage 3 conditions (design
+  split)". Fixed in the controller and in the committed report; numbers are
+  unchanged.
+- Added `scripts/build_handover.py` (CSV export of the local artifacts).

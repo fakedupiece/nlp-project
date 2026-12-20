@@ -553,9 +553,14 @@ def _metric_lines(summary: dict[str, Any]) -> list[str]:
 def _stage3_lines(summary: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
     """Report rows for a ``rulegate.stage3`` summary (IDs and counts only)."""
 
+    title = (
+        "Stage 5 conditions (locked 225-request test)"
+        if summary.get("stage") == 5
+        else "Stage 3 conditions (design split; development evidence only)"
+    )
     lines = [
         "",
-        "## Stage 3 conditions (design split; development evidence only)",
+        f"## {title}",
         "",
         "| Condition | Calls | Calls/request | Input tok | Output tok | Latency s "
         "| Mean policy F1 | Exact-match acc | Parse status |",

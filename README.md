@@ -17,9 +17,12 @@ Llama-3.1-8B-Instruct on Kaggle (float16, 2 x T4) and passed every check of
 `rulegate.stage2_gate`; see [Stage 2 status](docs/stage2_status.md).
 **Stage 3 is GO** for action-aware screening on the 18 design requests (9/9
 gold policies retained, 3.44 policies verified per request, 0 invalid screens);
-see [Stage 3 status](docs/stage3_status.md). The configuration is frozen as
-`rulegate-freeze-v1` for the one locked-test run; see
-[frozen protocol](docs/frozen_protocol.md). The
+see [Stage 3 status](docs/stage3_status.md). The configuration was frozen as
+`rulegate-freeze-v1` ([frozen protocol](docs/frozen_protocol.md)).
+**Stage 5, the one locked-test run, is complete: H1 GO, H2 FAIL, overall NOT
+SUPPORTED.** RuleGate kept quality (ΔF1 +0.029, 95% CI [+0.016, +0.040]) but
+used 41.0% fewer calls, below the 50% target; see
+[Stage 5 status](docs/stage5_status.md). The
 official benchmark was loaded and audited at commit
 `2d1944f2efa362021f931638b724714f7b74f288`:
 
@@ -28,9 +31,9 @@ official benchmark was loaded and audited at commit
 - 225 locked-test requests (119 compliant, 106 violating);
 - one exact duplicate pair with matching gold `[7]`, preserved in place.
 
-No LLM was run in Codex Cloud. The 225 locked requests were parsed for audit only
-and were not used for prompting, tuning, or model evaluation. The Stage 2 CLI has
-no locked-test execution route.
+The 225 locked requests were not used for prompting or tuning. They were
+evaluated once, after the freeze, through `rulegate.stage5`; the Stage 2 and
+Stage 3 CLIs have no locked-test route. They must not be used for tuning now.
 
 See [the protocol](docs/protocol.md), [data audit](docs/data_audit.md),
 [experiment log](docs/experiment_log.md), and
@@ -82,9 +85,7 @@ keeps trusted provenance and gold values in `DatasetRecord`; model-facing
 `InferenceRequest` contains only a keyed-HMAC request ID and text. The HMAC key is
 generated per load unless a trusted runner supplies a private key for cross-
 process joins; it must never be put in a model prompt or exported result. Gold
-and source metadata have no field in the model-facing type. Screening prompt
-templates remain review-gated Stage 2 stubs, so their leakage review is required
-before inference is enabled.
+and source metadata have no field in the model-facing type.
 
 ## Metrics and synthetic acceptance examples
 

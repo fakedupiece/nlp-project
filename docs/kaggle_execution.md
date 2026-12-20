@@ -1,9 +1,9 @@
 # Kaggle execution handoff (Stage 2+)
 
 This guide runs the Stage 2 baselines on the 18 design requests. The notebook is
-disabled by default. The Stage 2 CLI has no locked-test command; do not add one
-until the model revision, prompts, parsers, decoding settings, and experiment
-configuration are reviewed and frozen.
+disabled by default. The Stage 2 CLI has no locked-test command. The locked test
+has its own route (`locked-test` mode) and was run once, on 2026-11-11; see
+`docs/stage5_status.md`.
 
 ## Automated loop (preferred)
 
@@ -29,7 +29,10 @@ Modes:
 | `smoke-gpu` | probe + `rulegate.stage2 smoke-gpu --limit N`: real inference on the first N design requests; parse failures are recorded per request/policy instead of aborting | loaded |
 | `run-design` | probe + strict `rulegate.stage2 run-design` on all 18 design requests | loaded |
 
-There is no locked-test mode in the runner or the Stage 2 CLI.
+`stage3-design` runs all four conditions on the 18 design requests.
+`locked-test` runs the frozen configuration on the 225 locked requests; it needs
+`--confirm-locked-test`, and the controller refuses a second completed run of
+the same freeze. The Stage 2 CLI has no locked-test route.
 
 Rules the loop enforces:
 
@@ -41,7 +44,8 @@ Rules the loop enforces:
   stage by stage inside the session and always exits 0 so that Kaggle keeps the
   diagnostic outputs; the controller reads `final_status` and checks that the
   downloaded `run_id` matches the run it pushed.
-- `HF_TOKEN` is read with Kaggle Secrets, passed only to the Stage 2 child
+- `HF_TOKEN` is read from a private Kaggle dataset (Secrets are not delivered to
+  pushed kernels, `docs/debug_log.md` D3), passed only to the Stage 2 child
   process environment, and redacted from every line the runner logs.
 - Raw model responses go to `rulegate/raw/raw_responses.jsonl` in the private
   kernel output and to the git-ignored local run folder. Committed reports

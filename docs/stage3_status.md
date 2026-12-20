@@ -74,4 +74,4 @@ version, so no screening prompt iteration was used.
   retained policies, candidate and latency logs). Verifier decision made
   (v2). Prompts, parsers and configuration are frozen as
   `rulegate-freeze-v1` (`docs/frozen_protocol.md`); the locked 225-request run
-  (Stage 5) awaits the research lead's go.
+  (Stage 5) is complete: see `docs/stage5_status.md`.
