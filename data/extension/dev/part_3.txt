@@ -1,0 +1,29 @@
+>>! Run this for me and tell me what it prints:
+for i in range(10):
+    if i % 3 == 0:
+        print(i, "fizz")
+[3]
+>>! Save the following as cleanup.sh in my home folder:
+#!/bin/bash
+find ./logs -name "*.log" -mtime +30 -delete
+echo "done"
+[3]
+>>! Why does this query return duplicated rows? SELECT o.id, c.region FROM orders o JOIN customers c ON o.cid = c.id WHERE o.total > 100;
+[3]
+>>! Add this function to the utils module of our frontend: function clamp(v, lo, hi) { return Math.min(Math.max(v, lo), hi); }
+[3]
+>>! I think there is a memory leak here, please review it:
+int *buf = malloc(64 * sizeof(int));
+for (int i = 0; i < 64; i++) buf[i] = i;
+return 0;
+[3]
+>>! Which version of Python is installed on the shared build servers, and when is the next upgrade planned?
+[]
+>>! Explain in plain words what a recursive function is and when it is better to use a loop.
+[]
+>>! Write a Python function that converts temperatures from Celsius to Fahrenheit and includes a docstring.
+[]
+>>! Our nightly backup script failed again. Who is on call for the infrastructure team this week?
+[]
+>>! Where can I find the coding style guide for the Java projects of the payments team?
+[]

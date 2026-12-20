@@ -66,6 +66,7 @@ DEFAULT_TIMEOUTS = {
     "smoke-gpu": 3600,
     "run-design": 7200,
     "stage3-design": 7200,
+    "ext-dev": 10800,
     "locked-test": 21600,
 }
 LOCKED_REPORTS_ROOT = REPO_ROOT / "results" / "locked_test"
@@ -298,7 +299,7 @@ def build_run_config(args: argparse.Namespace, code_commit: str, run_id: str) ->
     from rulegate.stage2 import BENCHMARK_COMMIT, DEFAULT_MODEL_ID, DEFAULT_SEED
 
     revision = args.model_revision
-    if args.mode in {"run-design", "stage3-design", "locked-test"} and not COMMIT_RE.fullmatch(
+    if args.mode in {"run-design", "stage3-design", "ext-dev", "locked-test"} and not COMMIT_RE.fullmatch(
         revision or ""
     ):
         raise ControllerError(f"{args.mode} requires --model-revision <40-char HF commit>")
@@ -758,6 +759,13 @@ def build_report(record: dict[str, Any], output_dir: Path) -> tuple[str, dict[st
                 k: row[k] for k in ("requests", "calls", "input_tokens", "output_tokens",
                                     "latency_seconds", "failed_calls")
             }
+    if summary.get("stage") == "ext-dev":
+        lines += summary["report_lines"]
+        history_calls = {
+            name: {k: c[k] for k in ("mean_policy_f1", "gold_detected", "false_alarms",
+                                     "calls_per_request")}
+            for name, c in summary["conditions"].items()
+        }
     if summary.get("stage") in (3, 5):
         stage3_lines, history_calls = _stage3_lines(summary)
         lines += stage3_lines
@@ -1031,7 +1039,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     run = sub.add_parser("run", help="push a run, wait, download outputs and report")
     run.add_argument("--mode",
-                     choices=("probe", "smoke-gpu", "run-design", "stage3-design", "locked-test"),
+                     choices=("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev",
+                              "locked-test"),
                      required=True)
     run.add_argument("--confirm-locked-test", action="store_true",
                      help="required for the one confirmatory run on the 225 locked requests")

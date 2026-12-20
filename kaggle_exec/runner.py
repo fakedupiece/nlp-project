@@ -17,6 +17,8 @@ Modes:
                    (``rulegate.stage2 run-design``).
 * ``stage3-design`` - screening conditions on the design split
                    (``rulegate.stage3 run-design``).
+* ``ext-dev`` - extension-phase prompt selection on the 90 new development
+                   requests (``rulegate.ext run-dev``).
 * ``locked-test`` - the single confirmatory Stage 5 run on the 225 locked
                    requests (``rulegate.stage5 run-test``); every setting comes
                    from the frozen manifest and explicit confirmation is required. ``status.json`` in the output directory is the
@@ -45,12 +47,13 @@ from typing import Any, Callable
 
 RUN_CONFIG_JSON = r"""__RULEGATE_RUN_CONFIG__"""
 
-MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "locked-test")
+MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev", "locked-test")
 # mode -> (module, subcommand) invoked inside the clean pinned checkout.
 MODE_COMMANDS = {
     "smoke-gpu": ("rulegate.stage2", "smoke-gpu"),
     "run-design": ("rulegate.stage2", "run-design"),
     "stage3-design": ("rulegate.stage3", "run-design"),
+    "ext-dev": ("rulegate.ext", "run-dev"),
     "locked-test": ("rulegate.stage5", "run-test"),
 }
 STAGE3_CONDITIONS = {"plain", "action-aware"}
@@ -94,7 +97,7 @@ def load_config(raw: str = RUN_CONFIG_JSON) -> dict[str, Any]:
         manifest = config.get("manifest")
         if not isinstance(manifest, str) or not manifest.endswith(".json") or ".." in manifest:
             raise ValueError("locked-test requires a repository-relative manifest path")
-    if mode in {"run-design", "stage3-design", "locked-test"} and not COMMIT_RE.fullmatch(
+    if mode in {"run-design", "stage3-design", "ext-dev", "locked-test"} and not COMMIT_RE.fullmatch(
         str(revision or "")
     ):
         raise ValueError(f"{mode} requires an exact 40-character model_revision")
