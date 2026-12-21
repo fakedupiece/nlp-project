@@ -70,12 +70,15 @@ DEFAULT_TIMEOUTS = {
     "ext-dev-2": 10800,
     "ext-dev-3": 10800,
     "ext-test": 14400,
+    "bench-explore": 21600,
     "locked-test": 21600,
 }
 LOCKED_REPORTS_ROOT = REPO_ROOT / "results" / "locked_test"
 FREEZE_MANIFEST = "configs/freeze_v1.json"
-FREEZE_MANIFESTS = {"locked-test": FREEZE_MANIFEST, "ext-test": "configs/freeze_v2.json"}
+FREEZE_MANIFESTS = {"locked-test": FREEZE_MANIFEST, "ext-test": "configs/freeze_v2.json",
+                    "bench-explore": "configs/freeze_v2.json"}
 EXTENSION_REPORTS_ROOT = REPO_ROOT / "results" / "extension_test"
+BENCH_EXPLORE_REPORTS_ROOT = REPO_ROOT / "results" / "bench_explore"
 COMPLETED_STATES = {"ok", "completed_with_parse_failures"}
 
 
@@ -205,8 +208,8 @@ def require_private_token_dataset(ref: str) -> None:
         )
 
 
-def locked_test_history(freeze_sha: str) -> list[dict[str, Any]]:
-    """Earlier frozen-test runs of the same freeze, from the committed history."""
+def locked_test_history(freeze_sha: str, mode: str | None = None) -> list[dict[str, Any]]:
+    """Earlier frozen-test runs of the same freeze (and mode), from the committed history."""
 
     if not HISTORY_FILE.is_file():
         return []
@@ -216,11 +219,12 @@ def locked_test_history(freeze_sha: str) -> list[dict[str, Any]]:
         for entry in entries
         if entry.get("mode") in FREEZE_MANIFESTS
         and entry.get("freeze_manifest_sha256") == freeze_sha
+        and (mode is None or entry.get("mode") == mode)
     ]
 
 
 def check_locked_test_allowed(
-    freeze_sha: str, *, confirmed: bool, rerun_reason: str | None
+    freeze_sha: str, *, confirmed: bool, rerun_reason: str | None, mode: str | None = None
 ) -> None:
     """One confirmatory run per freeze; reruns only after a documented failure."""
 
@@ -228,7 +232,7 @@ def check_locked_test_allowed(
         raise ControllerError(
             "a frozen test runs once per freeze; pass --confirm-locked-test"
         )
-    previous = locked_test_history(freeze_sha)
+    previous = locked_test_history(freeze_sha, mode)
     completed = [e for e in previous if e.get("runner_final_status") in COMPLETED_STATES]
     if completed:
         raise ControllerError(
@@ -775,6 +779,13 @@ def build_report(record: dict[str, Any], output_dir: Path) -> tuple[str, dict[st
     if summary.get("stage") == "ext-test":  # costs only; quality is scored later
         lines += summary["report_lines"]
         history_calls = summary["costs"]
+    if summary.get("stage") == "bench-explore":
+        lines += summary["report_lines"]
+        history_calls = {
+            name: {k: c[k] for k in ("mean_policy_f1", "gold_detected", "false_alarms",
+                                     "calls_per_request", "mean_wall_seconds")}
+            for name, c in summary["conditions"].items()
+        }
     if summary.get("stage") in (3, 5):
         stage3_lines, history_calls = _stage3_lines(summary)
         lines += stage3_lines
@@ -892,7 +903,8 @@ def finalize(record: dict[str, Any]) -> dict[str, Any]:
     output_dir = fetch_outputs(record)
     report, history = build_report(record, output_dir)
     (run_dir / "report.md").write_text(report, encoding="utf-8")
-    reports_root = {"locked-test": LOCKED_REPORTS_ROOT, "ext-test": EXTENSION_REPORTS_ROOT}.get(
+    reports_root = {"locked-test": LOCKED_REPORTS_ROOT, "ext-test": EXTENSION_REPORTS_ROOT,
+                    "bench-explore": BENCH_EXPLORE_REPORTS_ROOT}.get(
         record["mode"], REPORTS_ROOT)
     reports_root.mkdir(parents=True, exist_ok=True)
     (reports_root / f"{record['run_id']}.md").write_text(report, encoding="utf-8")
@@ -958,6 +970,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             args.freeze_manifest_sha256,
             confirmed=args.confirm_locked_test,
             rerun_reason=args.rerun_reason,
+            mode=args.mode,
         )
         if args.model_revision not in (None, manifest["model"]["revision"]):
             raise ControllerError("--model-revision differs from the frozen manifest")
@@ -1051,10 +1064,12 @@ def build_parser() -> argparse.ArgumentParser:
     run = sub.add_parser("run", help="push a run, wait, download outputs and report")
     run.add_argument("--mode",
                      choices=("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev",
-                              "ext-dev-2", "ext-dev-3", "ext-test", "locked-test"),
+                              "ext-dev-2", "ext-dev-3", "ext-test", "bench-explore",
+                              "locked-test"),
                      required=True)
     run.add_argument("--confirm-locked-test", action="store_true",
-                     help="required for the one run of a frozen test (locked-test, ext-test)")
+                     help="required for the one run of a frozen test (locked-test, ext-test, "
+                          "bench-explore)")
     run.add_argument("--rerun-reason", default=None,
                      help="locked test only: documented reason after a failed attempt")
     run.add_argument("--commit", default="HEAD", help="RuleGate commit (must be on origin)")

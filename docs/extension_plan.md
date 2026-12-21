@@ -177,3 +177,27 @@ Limits that remain:
 
 A run of freeze-v2 on the 225 benchmark requests would be exploratory and needs a
 separate go.
+
+## Exploratory run on the 225 benchmark requests (written before the run, 2026-12-21)
+
+Requested by the research lead after the held-out test, to see whether the
+freeze-v2 result carries over to the original benchmark. **Exploratory, not
+confirmatory:** the freeze-v2 design was guided by the error analysis of these
+225 requests (false-alarm policies, the 40-token screen budget), so they are no
+longer an independent test. The confirmatory results stay freeze-v1 on the 225
+requests (NOT SUPPORTED) and freeze-v2 on the 90 new test requests (SUPPORTED).
+
+- Code and prompts: exactly `rulegate-freeze-v2` (manifest verified before any
+  call; conditions run by the frozen `heldout.run_condition`). New wiring only:
+  `rulegate.bench_explore` and Kaggle mode `bench-explore`.
+- Conditions: full V2.3 (matched baseline), compact v4 + V2.3 (main), compact v3
+  + V2.3 (ablation), Single Prompting (reference, rerun for comparable timing).
+  End-to-end latency, rotating order, one unmeasured warm-up call, as in the
+  held-out test.
+- Old conditions (full V2, screen v1 + V2, plain screen) are taken from the
+  freeze-v1 run `20261111T175000Z-locked-test-3630ff75`; comparisons with them
+  are descriptive.
+- Rules, the same as the held-out test, reported as exploratory: H1 rule GO if
+  the 95% CI low of F1(v4 + V2.3) - F1(full V2.3) is above -0.05; H2 rule GO if
+  calls fall by at least 50%.
+- One run. No prompt, parser or threshold changes after it, whatever the result.

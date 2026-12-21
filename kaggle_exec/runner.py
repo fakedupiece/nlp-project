@@ -22,6 +22,8 @@ Modes:
                    ``ext-dev-3`` run only the prompts added in that round.
 * ``ext-test`` - one run on the 90 new test requests with freeze-v2
                    (``rulegate.heldout run-test``); stores outputs, no scores.
+* ``bench-explore`` - exploratory run of freeze-v2 on the 225 benchmark requests
+                   (``rulegate.bench_explore run``); one run, scored at the end.
 * ``locked-test`` - the single confirmatory Stage 5 run on the 225 locked
                    requests (``rulegate.stage5 run-test``); every setting comes
                    from the frozen manifest and explicit confirmation is required. ``status.json`` in the output directory is the
@@ -51,8 +53,8 @@ from typing import Any, Callable
 RUN_CONFIG_JSON = r"""__RULEGATE_RUN_CONFIG__"""
 
 MODES = ("probe", "smoke-gpu", "run-design", "stage3-design", "ext-dev", "ext-dev-2", "ext-dev-3",
-         "ext-test", "locked-test")
-FROZEN_MODES = {"ext-test", "locked-test"}  # one run per freeze, settings from the manifest
+         "ext-test", "bench-explore", "locked-test")
+FROZEN_MODES = {"ext-test", "bench-explore", "locked-test"}  # one run per freeze, settings from the manifest
 # mode -> (module, subcommand) invoked inside the clean pinned checkout.
 MODE_COMMANDS = {
     "smoke-gpu": ("rulegate.stage2", "smoke-gpu"),
@@ -62,6 +64,7 @@ MODE_COMMANDS = {
     "ext-dev-2": ("rulegate.ext", "run-dev-round2"),
     "ext-dev-3": ("rulegate.ext", "run-dev-round3"),
     "ext-test": ("rulegate.heldout", "run-test"),
+    "bench-explore": ("rulegate.bench_explore", "run"),
     "locked-test": ("rulegate.stage5", "run-test"),
 }
 STAGE3_CONDITIONS = {"plain", "action-aware"}

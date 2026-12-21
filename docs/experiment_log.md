@@ -265,3 +265,12 @@ after the team's label confirmation.
   compliant recall 0.333.
 - Score: `results/extension_test/20261220T201404Z-ext-test-12ad4b55-score.md`.
   No prompt changes after this result.
+
+## 2026-12-21 — Exploratory benchmark run planned (freeze-v2 on the 225 requests)
+
+- Research lead's request: run the frozen final system on the original 225
+  requests to check whether the held-out result is a property of the new data.
+- Plan and rules written before the run in `docs/extension_plan.md`; classified
+  exploratory. Added `rulegate.bench_explore` and Kaggle mode `bench-explore`
+  (own one-run guard per freeze and mode). No frozen file changed; freeze-v2
+  manifest still `754f061a…`.

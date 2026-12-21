@@ -278,3 +278,26 @@ def test_extension_test_uses_freeze_v2_and_the_same_guard(tmp_path, monkeypatch)
                                    "freeze_manifest_sha256": sha}) + "\n", encoding="utf-8")
     with pytest.raises(controller.ControllerError, match="already has a completed"):
         controller.check_locked_test_allowed(sha, confirmed=True, rerun_reason="again")
+
+
+def test_benchmark_exploration_has_its_own_one_run_guard(tmp_path, monkeypatch):
+    config = controller.build_run_config(
+        _args(mode="bench-explore", model_revision="b" * 40, limit=None), "a" * 40, "run-b")
+    assert config["confirm_locked_test"] is True
+    assert config["manifest"] == "configs/freeze_v2.json"
+    history = tmp_path / "history.jsonl"
+    monkeypatch.setattr(controller, "HISTORY_FILE", history)
+    sha = "f" * 64
+    history.write_text(json.dumps({"run_id": "r1", "mode": "ext-test", "runner_final_status": "ok",
+                                   "freeze_manifest_sha256": sha}) + "\n", encoding="utf-8")
+    # The completed held-out test of the same freeze does not block this mode ...
+    controller.check_locked_test_allowed(sha, confirmed=True, rerun_reason=None,
+                                         mode="bench-explore")
+    with history.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps({"run_id": "r2", "mode": "bench-explore",
+                                 "runner_final_status": "ok",
+                                 "freeze_manifest_sha256": sha}) + "\n")
+    # ... but its own completed run does.
+    with pytest.raises(controller.ControllerError, match="already has a completed"):
+        controller.check_locked_test_allowed(sha, confirmed=True, rerun_reason="again",
+                                             mode="bench-explore")

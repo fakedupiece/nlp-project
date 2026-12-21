@@ -60,6 +60,7 @@ def test_template_refuses_to_run_without_injected_config():
         ({"mode": "test-split"}, "mode must be one of"),
         ({"mode": "locked-test", "model_revision": "b" * 40}, "confirm_locked_test"),
         ({"mode": "ext-test", "model_revision": "b" * 40}, "confirm_locked_test"),
+        ({"mode": "bench-explore", "model_revision": "b" * 40}, "confirm_locked_test"),
         ({"code_commit": "main"}, "code_commit"),
         ({"mode": "run-design", "model_revision": "resolve"}, "exact 40-character"),
         ({"model_revision": "main"}, "model_revision"),
