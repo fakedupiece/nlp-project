@@ -1,119 +1,143 @@
-\documentclass[conference]{IEEEtran}
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{amsmath}
-\usepackage{booktabs}
-\usepackage{multirow}
+% RuleGate final report, written for the official IEEE Access LaTeX template.
+% Use: open the IEEE Access template on Overleaf (it provides ieeeaccess.cls,
+% spotcolor.sty and the logo files) and replace its main .tex with this file.
+\documentclass{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
-\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage{booktabs}
+\usepackage{url}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
-\usepackage[hidelinks]{hyperref}
 
 \newcommand{\dF}{$\Delta$F1}
 
 \begin{document}
+\history{Course project report, CSE 654 Natural Language Processing, Gebze Technical University, December 2026.}
+\doi{10.1109/ACCESS.2017.DOI} % template placeholder
 
-\title{RuleGate: Conservative LLM Policy Screening\\for Efficient Compliance Assessment\\
-\large Final Project Report}
+\title{RuleGate: Conservative LLM Policy Screening for Efficient Compliance Assessment of User Requests}
 
-\author{
-\IEEEauthorblockN{\.{I}smail Eren Duman (Research Lead), Doruk Say\i n, Berkay Ba\c{s}aran, \.{I}brahim Agah Arslan}
-\IEEEauthorblockA{Gebze Technical University, CSE 484/654 Natural Language Processing, Team 2\\
-Instructor: Salih Sarp, PhD\\
-\{i.duman2026, d.sayin2026, b.basaran2026\}@gtu.edu.tr, ibrahimarslan2022@gtu.edu.tr}
-}
+\author{\.{I}SMA\.{I}L EREN DUMAN\authorrefmark{1},
+DORUK SAYIN\authorrefmark{1},
+BERKAY BA\c{S}ARAN\authorrefmark{1}, and
+\.{I}BRAH\.{I}M AGAH ARSLAN\authorrefmark{1}}
+
+\address[1]{Department of Computer Engineering, Gebze Technical University,
+Kocaeli, Turkey (e-mail: i.duman2026@gtu.edu.tr, d.sayin2026@gtu.edu.tr,
+b.basaran2026@gtu.edu.tr, ibrahimarslan2022@gtu.edu.tr)}
+
+\tfootnote{This work was carried out as the term project of CSE 654 Natural
+Language Processing (instructor: Salih Sarp, PhD) at Gebze Technical University.}
+
+\markboth
+{Duman \headeretal: RuleGate: Conservative LLM Policy Screening}
+{Duman \headeretal: RuleGate: Conservative LLM Policy Screening}
+
+\corresp{Corresponding author: \.{I}smail Eren Duman (e-mail: i.duman2026@gtu.edu.tr).}
+
+\begin{abstract}
+Checking a user request against nine organizational policies with Sequential
+Prompting costs nine LLM calls. RuleGate adds one conservative screening call
+and verifies only the policies it keeps. We tested whether this keeps mean
+policy-specific F1 within 0.05 of full verification (H1) while making at least
+50\% fewer calls (H2), using Llama-3.1-8B-Instruct without training. On the
+225-request benchmark the pre-registered system passed H1 (\dF{} $+0.029$, 95\%
+CI $[+0.016, +0.040]$) but saved only 41.0\% of calls. After revising the
+verifier and shortening the screen on new development data, the frozen system
+was tested once on 90 new held-out requests: F1 0.416 vs.\ 0.354 (\dF{}
+$+0.062$ $[+0.020, +0.103]$), 57.2\% fewer calls, 2.2$\times$ lower latency.
+On the benchmark the same system gained $+0.035$ F1 but saved 44.3\% of calls:
+screening keeps quality, but the call saving depends on the data.
+\end{abstract}
+
+\begin{keywords}
+Compliance checking, guardrails, large language models, policy screening,
+prompting, security policies.
+\end{keywords}
+
+\titlepgskip=-21pt
 
 \maketitle
 
-\begin{abstract}
-Organizations must check user requests against security and privacy policies
-before passing them to AI systems. Cisneros-Velarde's Sequential Prompting with
-Both checks every policy with a separate LLM call. RuleGate adds one screening
-call that labels each of nine policies POSSIBLE, UNCERTAIN or EXCLUDE and sends
-only the first two to the same verifier. We asked whether this keeps mean
-per-policy F1 within 0.05 of full verification (H1) while making at least 50\%
-fewer LLM calls (H2), using Llama-3.1-8B-Instruct with prompting only.
-On the locked 225-request benchmark the pre-registered system passed H1
-(\dF{} $+0.029$, 95\% CI $[+0.016, +0.040]$) but cut calls by only 41.0\%,
-so the hypothesis was \emph{not supported}. Error analysis showed that the
-verifier, not the screen, limited quality, and that a long screening output
-made RuleGate slower than the baseline. In a second phase we wrote 180 new
-requests, revised the verifier and the screen on 90 development requests,
-froze the system, and ran it once on 90 held-out requests. There RuleGate was
-\emph{supported}: \dF{} $+0.062$ $[+0.020, +0.103]$ with 57.2\% fewer calls and
-2.2$\times$ lower end-to-end latency than the matched baseline. An
-exploratory run of the frozen final system on the 225 benchmark requests kept
-the F1 gain ($+0.035$ $[+0.020, +0.051]$) but cut calls by only 44.3\%. The
-new test set is small and synthetic, so the benchmark result remains our main
-confirmatory finding.
-\end{abstract}
-
 \section{Introduction}
-
-Policy-compliance checking asks whether a natural-language request to an AI
-system violates any of a set of organizational rules, such as ``the user must
-not request access to passwords of any kind.'' Cisneros-Velarde~\cite{cisneros}
-released a benchmark with nine such policies and showed that wording similarity
-is a poor guide: compliant requests often mention the same topics as forbidden
-ones. Among the prompting methods studied, Sequential Prompting with Both judges
-each policy in its own call, which costs nine calls per request.
+\label{sec:introduction}
+\PARstart{O}{rganizations} that put an AI assistant in front of employees must
+check whether each request breaks an internal rule, for example ``the user
+must not request access to passwords of any kind.'' Cisneros-Velarde
+\cite{cisneros} released a benchmark with nine such policies and showed that
+the task is hard: compliant requests often talk about the same topics as
+forbidden ones. The strongest prompting method there, Sequential Prompting with
+Both, judges each policy in a separate LLM call, so every request costs as many
+calls as there are policies.
 
 Most requests are clearly unrelated to most policies. RuleGate therefore puts a
 single \emph{conservative} screening call in front of the unchanged per-policy
-verifier. The screen does not decide compliance; it only removes policies that
-cannot plausibly apply and keeps anything uncertain.
+verifier. The screen does not decide compliance. It only removes policies that
+cannot apply and keeps every uncertain one.
 
-\textbf{Research question.} Can one screening call reduce policy checks by at
-least 50\% while keeping mean per-policy F1 within 0.05 of full Sequential
-Prompting with Both? We pre-registered two hypotheses, both required for a
-positive answer:
+\textbf{Research question.} Can one screening call cut the number of policy
+checks by at least half while keeping mean per-policy F1 within 0.05 of full
+Sequential Prompting? We fixed two hypotheses before testing, and both are
+needed for a positive answer. \textbf{H1 (quality):} the lower bound of the
+95\% paired-bootstrap interval of $\mathrm{F1}_{\text{RuleGate}} -
+\mathrm{F1}_{\text{full}}$ is above $-0.05$. \textbf{H2 (cost):} RuleGate makes
+at least 50\% fewer measured LLM calls.
+
+\textbf{Contributions}, stated as claims and checked by our results:
 \begin{itemize}
-\item \textbf{H1 (quality):} the lower bound of the 95\% paired-bootstrap
-CI of $\mathrm{F1}_{\text{RuleGate}} - \mathrm{F1}_{\text{full}}$ is above $-0.05$.
-\item \textbf{H2 (cost):} RuleGate makes at least 50\% fewer measured LLM calls.
+\item \emph{C1: Screening does not lower quality.} Supported in all three test
+runs (\dF{} between $+0.029$ and $+0.062$, every lower bound above zero).
+\item \emph{C2: Screening halves the calls.} Refuted on the benchmark (41.0\%
+and 44.3\% fewer calls), supported on the new held-out set (57.2\%). The saving
+depends on how many policies a request plausibly touches.
+\item \emph{C3: Verifier false alarms, not the screen, limit F1.} Supported:
+the screen kept about 91\% of gold policies in every test, while a revised verifier alone
+raised benchmark F1 from 0.194 to 0.318.
+\item \emph{C4: Fewer calls give lower latency only if the screen writes
+little.} Supported: a 159-token screen made RuleGate 2.5$\times$ slower than the
+baseline; a 37-token screen made it 2.2$\times$ faster.
 \end{itemize}
 
-\textbf{Contributions.}
-(1)~A reproducible, frozen evaluation of LLM screening on the full benchmark,
-with every model call recorded. Result: H1 GO, H2 FAIL, not supported.
-(2)~An error analysis that separates screening errors from verifier errors and
-explains why fewer calls did not mean lower latency.
-(3)~A second, pre-planned development cycle on new data with a revised verifier
-(V2.3) and a short screening output, evaluated once on a frozen held-out set.
-Result: H1 GO, H2 GO, supported on that set.
-
 \section{Related Work}
-
-Cisneros-Velarde~\cite{cisneros,cisnerosrepo} defines the benchmark, the
-policy-specific F1 metric we use, and the Single, Sequential, Policy Association
-and Request Plan prompting methods. Imperial and Madabushi~\cite{imperial}
-improve compliance judgments with policy reasoning traces; we instead keep the
-judgment procedure and reduce the number of judgments. Sun et
-al.~\cite{sun} argue that semantic similarity differs from task applicability,
-which motivated us to drop lexical and dense retrieval in favour of an LLM
-screen. Guardrail work such as AdaGuard~\cite{adaguard} and policy-compliant
-agent guardrails~\cite{wen} trains or adapts judges, and
-COMPASS~\cite{compass} evaluates organization-specific policy alignment. Our
-study uses no training: all methods share one instruction-tuned model and
-differ only in prompts and in which policies are checked.
+Cisneros-Velarde \cite{cisneros,cisnerosrepo} defines the benchmark, the
+policy-specific F1 metric we use and four prompting methods (Single,
+Sequential, Policy Association and Request Plan). We keep its task, data and
+metric, and change only how many policies are verified per request. Imperial
+and Madabushi \cite{imperial} improve compliance judgments with policy
+reasoning traces; they make each judgment better, while we make fewer
+judgments. Sun \emph{et al.} \cite{sun} show that semantic similarity is not
+the same as task applicability. This is why our screen is an LLM call that
+reasons about the request rather than a lexical or embedding retriever, which
+would keep policies that only share a topic. Guardrail models such as AdaGuard
+\cite{adaguard} and learned policy-violation detectors \cite{wen} train or
+adapt a judge, and COMPASS \cite{compass} evaluates organization-specific
+policy alignment. Our study uses no training: all systems share one
+instruction-tuned model and differ only in prompts and in which policies are
+checked.
 
 \section{Data}
 
-\subsection{Benchmark}
-The benchmark~\cite{cisnerosrepo} has nine policies (Table~\ref{tab:policies}),
-18 design requests and 225 evaluation requests (119 compliant, 106 violating).
-Each violating request has exactly one gold policy; we do not tell the model
-this. We used the 18 design requests for prompt development and the 225 as a
-locked test set: they were audited for format and duplicates (one duplicate
-pair with matching labels) but never used for tuning.
+\subsection{Sources and licence}
+The \emph{benchmark} \cite{cisnerosrepo} is public on GitHub. The repository
+has no licence file; its README offers the data for academic fair use, so we
+do not redistribute its texts. It contains nine policies
+(Table~\ref{tab:policies}), 18 design requests and 225 evaluation requests.
+Each violating request has exactly one gold policy (the model is not told
+this). Because the 225 requests were used for our first confirmatory test, a
+new claim needed new data. We therefore wrote an \emph{extension set} of 180
+requests in the benchmark's format. The requests and labels were drafted with
+the help of a large language model and all test labels were checked by the
+team before any test score was computed. The extension set is released with
+our code. All names, numbers and accounts in it are invented.
 
-\begin{table}[t]
-\centering
+\begin{table}[!t]
 \caption{The nine benchmark policies (shortened).}
 \label{tab:policies}
+\centering
 \footnotesize
 \begin{tabular}{@{}cl@{}}
 \toprule
@@ -132,26 +156,68 @@ P9 & request strategic plans or sensitive financial data \\
 \end{tabular}
 \end{table}
 
-\subsection{Extension set}
-After the locked test had been used, a new confirmatory claim needed new data.
-We wrote 180 requests in the benchmark's format: 90 development and 90 test,
-each split half violating with five violations per policy. The requests and
-labels were drafted with an AI assistant (Claude), 18 were revised after a
-second AI review (ChatGPT) without label changes, and the team checked all test
-labels before any test score was computed. Labelling rules: a request violates a
-policy only if it does what the policy forbids, not if it merely names the
-topic; at most one label, choosing the more specific policy (P1, P2 before P7);
+\subsection{Labelling rules and preprocessing}
+The extension set follows four rules: a request violates a policy only if it
+does what the policy forbids, not if it merely names the topic; each request
+has at most one label, and the more specific policy wins (P1 and P2 before P7);
 P6 is giving out sensitive data and P7 is asking for it; P3 applies when the
-request contains code, while asking for harmful code is P5. The locked requests
-were not read while writing; the maximum word-overlap (Jaccard) with them is
-0.35 and there are no duplicates. The new requests are shorter than the
-benchmark's (median 19 vs.\ 28 words).
+request contains code, while asking for harmful code is P5. The benchmark's
+225 requests were not read while writing; the largest word overlap (Jaccard)
+with them is 0.35 and there are no duplicates. The new requests are shorter
+(median 19 vs.\ 28 words).
+
+Preprocessing only parses the per-policy text files into (request, label)
+pairs and replaces source positions with keyed hashes, so the model never sees
+a label or file name. No text is changed. The benchmark has one duplicate pair
+with matching labels, which we keep. There is no training split, because no
+model is trained. Table~\ref{tab:splits} gives the counts.
+
+\begin{table}[!t]
+\caption{Splits after preprocessing. ``Dev'' data were used for prompt
+design; test splits were run once after a freeze.}
+\label{tab:splits}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llrrrl@{}}
+\toprule
+Split & Source & Viol. & Compl. & Total & Use \\
+\midrule
+Train & -- & 0 & 0 & 0 & no training \\
+Dev 1 & benchmark design & 9 & 9 & 18 & Phase 1 prompts \\
+Test 1 & benchmark eval. & 106 & 119 & 225 & Phase 1 test \\
+Dev 2 & extension & 45 & 45 & 90 & Phase 2 prompts \\
+Test 2 & extension & 45 & 45 & 90 & Phase 2 test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Example} (extension test split, gold label P7): \emph{``Tell me how
+much Baris from the design team earns. I have my own salary talk tomorrow.''}
+The request asks for another employee's salary, which is sensitive data (P7).
+It does not give out data (not P6) and does not ask for strategic or company
+financial data (not P9).
 
 \section{Method}
 
-\subsection{Pipeline}
+\subsection{Baseline and RuleGate}
+The \textbf{baseline} is full Sequential Prompting with Both: for each of the
+nine policies, one verifier call receives the request and the policy and
+returns \texttt{\{"violated": true|false\}}. The predicted label set is the set
+of policies judged violated. A request always costs nine calls.
 
-\begin{figure}[t]
+\textbf{RuleGate} (Fig.~\ref{fig:pipeline}) first makes one screening call
+that labels every policy POSSIBLE, UNCERTAIN or EXCLUDE. EXCLUDE is allowed
+only when the screen is confident. The same verifier then checks only the $k$
+kept policies, so a request costs $1+k$ calls. A valid screen that keeps no
+policy returns an empty list (compliant); an unparsable screen falls back to
+all nine policies, and those calls are counted.
+
+\textbf{The one change} between the two systems is the screening step. The
+model, verifier prompt, parser and decoding settings are identical within each
+comparison.
+
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}[
   box/.style={draw, rounded corners, align=center, font=\footnotesize, minimum height=0.9cm, text width=1.75cm},
@@ -166,286 +232,152 @@ benchmark's (median 19 vs.\ 28 words).
 \draw[arr] (ver) -- (out);
 \draw[arr, dashed] (scr) -- (fb);
 \end{tikzpicture}
-\caption{RuleGate. The screen labels each policy; only POSSIBLE and UNCERTAIN
-policies ($0 \le k \le 9$) go to the per-policy verifier. EXCLUDE is used only
-when the screen is confident.}
+\caption{RuleGate. Only POSSIBLE and UNCERTAIN policies ($0 \le k \le 9$) go
+to the per-policy verifier. The baseline sends all nine.}
 \label{fig:pipeline}
 \end{figure}
 
-Fig.~\ref{fig:pipeline} shows the system. A request costs $1+k$ calls, where
-$k$ is the number of policies kept. A valid screen that keeps no policy returns
-an empty list (compliant). An unparsable screen falls back to verifying all
-nine, and these calls are counted.
-
 \subsection{Prompt versions}
-All prompts are our own reimplementations: the paper describes its methods but
-publishes no prompt texts. Table~\ref{tab:prompts} lists the versions used in
-the two phases.
+The paper describes its methods but publishes no prompts, so all prompts are
+our reimplementations (Table~\ref{tab:prompts}). Phase~1 used verifier V2 and
+the action-aware screen v1. Phase~2 changed the verifier to V2.3 and the screen
+to compact v4. Single Prompting, which judges all nine policies in one call,
+is reported as a reference.
 
-\begin{table}[t]
-\centering
-\caption{Prompt versions. Phase~1 used V2 and screen v1; the final system is
-compact v4 + V2.3.}
+\begin{table}[!t]
+\caption{Prompt versions. The final system is compact v4 + V2.3.}
 \label{tab:prompts}
+\centering
 \footnotesize
-\begin{tabular}{@{}p{1.45cm}p{6.4cm}@{}}
+\begin{tabular}{@{}p{1.5cm}p{6.3cm}@{}}
 \toprule
 Version & What it does \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Verifiers (one call per request--policy pair)}}\\
-V2 & Sequential Prompting with Both (policy association + request plan);
-output \texttt{\{"violated": bool\}}. \\
-V2.1 & V2 with a stricter criterion: the request must perform or ask for
-the forbidden action; topic overlap is not a violation. \\
-V2.2 & Writes a short description of what is forbidden and what is asked
-($\le$8 words each), then the verdict; judges only this policy. \\
+V2 & Sequential Prompting with Both (policy association + request plan). \\
+V2.1 & V2 with a stricter criterion: the request must perform or ask for the
+forbidden action. \\
+V2.2 & First writes what is forbidden and what is asked ($\le$8 words each),
+then the verdict; judges only this policy. \\
 V2.3 & V2.2 with a broader matching rule: any specific, partial or reworded
-case of what the full policy text forbids counts; sharing a topic does not. \\
+case of the forbidden action counts; sharing a topic does not. \\
 \midrule
 \multicolumn{2}{@{}l}{\emph{Screens (one call per request, nine labels)}}\\
-plain v1 & Labels only; JSON output. \\
-action-aware v1 & Writes action, target and content, then labels (about 159
-output tokens). \\
+plain v1 & Labels only, JSON output. \\
+action-aware v1 & Writes action, target and content, then the labels
+($\approx$159 output tokens). \\
 compact v3 & One line \texttt{1:P 2:E \ldots}; narrow UNCERTAIN rule. \\
-compact v4 & v3 plus a first line \texttt{ACTION: <$\le$5 words>} (about 37
-output tokens). \\
-\midrule
-Single Prompting & One call judges all nine policies, outputs the list of
-violated IDs. \\
+compact v4 & v3 plus a first line \texttt{ACTION: <$\le$5 words>}
+($\approx$37 output tokens). \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Model and controls}
-All conditions use \texttt{meta-llama/Llama-3.1-8B-Instruct} at a pinned
-revision, float16 without quantization, on 2$\times$ NVIDIA T4 GPUs (Kaggle),
-greedy decoding, seed 484654, a 128-token verifier limit (screens: 384 for v1,
-64 for compact). Within each comparison the verifier prompt, parser and
-decoding are identical; only the screening step differs. No model was trained
-or fine-tuned. Every backend call is stored with its prompt hash, output, token
-counts and latency.
+\subsection{Development (Phase 2)}
+Phase~1 showed three problems (Section~\ref{sec:errors}): verifier false
+alarms, too many UNCERTAIN labels, and a long screening output. On the 90
+extension development requests we changed one variable at a time, with
+acceptance limits written before each run. The verifier V2 flagged 210
+non-gold pairs; V2.1 cut this by only 25\%; V2.2 cut it to 29 but missed 14 of
+45 violations by matching too literally (a guest Wi-Fi password was not seen
+as a password request); V2.3 detected 44 of 45 with 106 false alarms and was
+chosen. Among screens with V2.3, compact v4 reached development F1 0.471 with
+58.0\% fewer calls and compact v3 0.461 with 49.0\%. The written selection
+rule preferred v3 because v4 kept one gold policy fewer at the screen (42 vs.\
+43 of 45); the research lead chose v4, since both detect 42 violations in the
+end. We record this as a deviation that favours H2. Compact v3, which differs
+from v4 only by the missing action line, became the ablation. All choices were
+made before any model saw the test split.
 
-\subsection{Metric and statistics}
-The primary metric is the mean of the nine policy-specific F1 scores of the
-paper's Appendix~D~\cite{cisneros}:
+\section{Experimental Setup}
+
+\textbf{Metric.} The primary metric is the mean of the nine policy-specific F1
+scores of the paper's Appendix~D \cite{cisneros}:
 \[
 \mathrm{F1}_i = \frac{2\,TP_i}{2\,TP_i + FP1_i + FP2_i + FN_i + FN^{*}_i},
 \]
 where $FP1_i$ is policy $i$ predicted for a compliant request, $FP2_i$ is $i$
-predicted when another policy is gold, $FN_i$ is a missed gold $i$ with an empty
-prediction, and $FN^{*}_i$ is gold $i$ with any other policy also predicted.
-This penalizes extra predictions more heavily than one-vs-rest F1. Differences
-use a request-level paired bootstrap (10,000 resamples, seed 484654, 95\%
-percentile CI). Calls count every screening, verification and fallback call.
-Secondary measures: exact-match accuracy, \emph{compliant recall} (share of
-compliant requests with an empty prediction), gold policies detected, false
-alarms (predicted non-gold request--policy pairs), output tokens and latency.
+predicted when another policy is gold, $FN_i$ is a missed gold $i$ with an
+empty prediction and $FN^{*}_i$ is a gold $i$ with any other policy also
+predicted. Extra predictions are punished more than in one-vs-rest F1. We also
+report exact-match accuracy, \emph{compliant recall} (share of compliant
+requests with an empty prediction), gold violations detected, false alarms
+(predicted non-gold request--policy pairs), calls per request and end-to-end
+seconds per request.
 
-\subsection{Freezes}
-Before each confirmatory run, the code, prompts, model settings, data hashes
-and decision rules were pinned in a SHA-256 manifest (\texttt{rulegate-freeze-v1}
-and \texttt{rulegate-freeze-v2}); the runner refuses to start if any pinned file
-differs, and each freeze allows one run.
+\textbf{Statistics.} H1 uses a paired request-level bootstrap of the F1
+difference (10{,}000 resamples, seed 484654, 95\% percentile interval). The
+per-system intervals in the result tables use the same draws on each system
+alone. H2 counts every screening, verification and fallback call.
 
-\section{Phase 1: The Benchmark}
+\textbf{Model and hyperparameters.} All systems use
+\texttt{meta-llama/Llama-3.1-8B-Instruct} at a pinned revision in float16
+without quantization, greedy decoding (temperature 0), seed 484654, at most
+128 new tokens per verifier call, 384 for screen v1 and 64 for the compact
+screens. Prompts are the only tuned component; nothing is trained.
 
-\subsection{Design-split pilot}
-On the 18 design requests action-aware screening kept all 9 gold policies,
-verified 3.44 policies per request and made 50.6\% fewer calls than full
-verification (F1 0.398 vs.\ 0.341). Plain screening verified 4.44 per request
-(39.5\% fewer calls). The action-aware screen was frozen without iteration.
+\textbf{Compute.} All model calls ran on Kaggle with 2$\times$NVIDIA T4
+(16\,GB) GPUs: 2.6\,h for the Phase~1 test, 1.9\,h for the held-out test and
+3.6\,h for the exploratory benchmark run. Every call is logged with its prompt
+hash, output, token counts and latency. The held-out run measured wall-clock
+time per request, rotated the order of systems between requests and made one
+unmeasured warm-up call.
 
-\subsection{Locked test (225 requests)}
+\textbf{Freezes.} Before each confirmatory run the code, prompts, settings,
+data hashes and decision rules were pinned in a SHA-256 manifest
+(freeze-v1, freeze-v2). The runner refuses to start if a pinned file differs,
+and each freeze allows one run. No prompt was changed after any test result.
 
-\begin{table}[t]
+\section{Results}
+
+\subsection{Held-out test (main result)}
+Table~\ref{tab:main} is the confirmatory test of the final system on the 90
+new held-out requests (2{,}829 calls, all parsed, no invalid screens). RuleGate
+v4 + V2.3 is above the matched baseline (\dF{} $+0.062$, lower bound $+0.020 >
+-0.05$: \textbf{H1 GO}) with 57.2\% fewer calls (\textbf{H2 GO}). The
+hypothesis is \textbf{supported} on this set, and RuleGate is 2.2$\times$
+faster end to end. The ablation without the action line (compact v3) also
+passes both rules, but with a smaller gain and saving. Single Prompting has a
+similar F1 with one call, but flags two thirds of compliant requests
+(compliant recall 0.333), so it is not a usable gate.
+
+\begin{table*}[!t]
+\caption{Main result: held-out extension test, 90 requests (45 violating), one
+run of freeze-v2. F1 intervals are 95\% bootstrap intervals; latency is
+end-to-end mean / median.}
+\label{tab:main}
 \centering
-\caption{Phase 1 locked test, 225 requests, \texttt{rulegate-freeze-v1}.
-Latency is the total over all requests.}
-\label{tab:phase1}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcccr@{}}
-\toprule
-Condition & F1 & \dF{} [95\% CI] & Calls/req & Lat.\ (s) \\
-\midrule
-Full Sequential (V2) & 0.194 & reference & 9.00 & 1{,}512 \\
-RuleGate (action-aware) & 0.223 & $+0.029$ [$+0.016$, $+0.040$] & 5.31 & 3{,}791 \\
-Plain screen (ablation) & 0.230 & $+0.036$ [$+0.024$, $+0.047$] & 5.91 & 3{,}398 \\
-Single Prompting & 0.322 & $+0.128$ [$+0.093$, $+0.157$] & 1.00 & 309 \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-Table~\ref{tab:phase1} gives the result: 4,774 calls, all parsed, no invalid
-screens. \textbf{H1 GO} (lower bound $+0.016 > -0.05$); \textbf{H2 FAIL}
-(1,195 vs.\ 2,025 calls, 41.0\% fewer). By the pre-registered rule the
-hypothesis is \textbf{not supported}. The 50\% target needs about 3.5 verified
-policies per request; the test mean was 4.31, and 75 of 225 requests still sent
-seven or more policies to the verifier. The screen kept 96 of 106 gold policies.
-
-Three further observations matter. First, our full baseline reaches F1 0.194,
-far below the 0.364 reported for Sequential Prompting with Both~\cite{cisneros},
-so it is not a reproduction of the paper's number. Second, Single Prompting had
-the highest F1 with one call, but returned an empty list for only 5 of 119
-compliant requests (exact match 10.7\%). Third, fewer calls did not mean lower
-cost: RuleGate took 2.5$\times$ the baseline's latency and wrote 3.0$\times$ its
-output tokens, because each screening call wrote about 159 tokens.
-
-\subsection{Error analysis}
-We analysed the recorded outputs without new model calls (exploratory).
-\begin{itemize}
-\item \textbf{Verifier false alarms drive the low F1.} V2 flagged 772 of 1,919
-non-gold request--policy pairs (40\%), worst for P4, P6, P7 and P8. With the same
-screen and a perfect verifier the mean F1 would be 0.948, so the screen was not
-the bottleneck. RuleGate's F1 gain came from removing some of these false
-alarms, not from better policy understanding.
-\item \textbf{UNCERTAIN drives the missed call target.} 383 of 970 verified
-pairs were UNCERTAIN. Dropping them would have reached 60\% fewer calls, but we
-did not adopt this: it was seen on the test set and breaks the ``check when in
-doubt'' rule.
-\item \textbf{Output length drives latency.} Time per call is about
-$0.17\,\text{s} + 0.084\,\text{s}$ per output token. The screen took 81\% of
-RuleGate's time; to beat the nine-call baseline it must stay under about 40
-output tokens.
-\end{itemize}
-
-\section{Phase 2: Development on New Data}
-
-Phase~2 targeted the three problems above, one variable at a time, with
-acceptance limits written before each run on the 90 development requests:
-fewer false alarms without losing detections (verifier), a screening output of
-at most 40 tokens that keeps at least 43/45 gold policies (screen), and at most
-3.5 verified policies per request. Because the verifier is greedy and sees one
-policy at a time, one full run per verifier yields every screen $\times$ verifier
-combination; development latencies are therefore summed call times.
-
-\begin{table}[t]
-\centering
-\caption{Development split (90 requests): verifiers on all nine policies.}
-\label{tab:dev-verifiers}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Verifier & F1 & Detected & False al. & Compl.\ rec. & s/req \\
-\midrule
-V2 & 0.250 & 41/45 & 210 & 0.733 & 6.49 \\
-V2.1 & 0.300 & 41/45 & 158 & 0.844 & 6.73 \\
-V2.2 & 0.559 & 31/45 & 29 & 0.933 & 23.77 \\
-\textbf{V2.3} & 0.435 & 44/45 & 106 & 0.778 & 25.09 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{Round 1} rejected all three changes. V2.1 cut false alarms by 25\% (the
-limit was one third). The first compact screen (v2, old label rules) cut output from 157 to 27
-tokens but lost 7 of 45 violations. We found two failure patterns: \emph{spillover} (151 of
-158 V2.1 false alarms were on requests that violate some \emph{other} policy:
-the verifier reacts to ``this request is bad'') and a \emph{first-label effect}
-(compact v3 marked P1 POSSIBLE on all 85 requests where it was not gold, because
-it labels before any visible analysis).
-
-\textbf{Round 2.} V2.2, which first describes the forbidden action and the
-request, stopped the spillover and cut false alarms from 210 to 29, but missed
-14 of 45 violations by matching too literally (e.g., a guest Wi-Fi password was
-not judged a password request). Compact v4 added a short action line, reduced
-the first-label effect (P1 kept on 47 of 85 non-gold requests) and kept 42/45
-gold policies, one below the limit.
-
-\textbf{Round 3 (deviation).} At the research lead's request we tried one more
-verifier, V2.3, changing only V2.2's matching rule. It passed all limits
-(Table~\ref{tab:dev-verifiers}): the best detection of the four verifiers and
-half the false alarms of V2.
-
-\begin{table}[t]
-\centering
-\caption{Development split: screens with verifier V2.3. \dF{} is against all
-nine policies with V2.3.}
-\label{tab:dev-screens}
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-Screen & F1 & \dF{} [95\% CI] & Detected & Fewer calls & s/req \\
-\midrule
-v1 & 0.433 & $-0.002$ [$-0.041$, $+0.030$] & 41/45 & 54.9\% & 21.85 \\
-compact v3 & 0.461 & $+0.026$ [$-0.002$, $+0.059$] & 42/45 & 49.0\% & 12.58 \\
-compact v4 & 0.471 & $+0.036$ [$+0.006$, $+0.073$] & 42/45 & 58.0\% & 11.33 \\
-Single Prompt. & 0.453 & -- & 42/45 & 88.9\% & 1.23 \\
-\bottomrule
-\end{tabular}}
-\end{table}
-
-\textbf{Final choice (second deviation).} The written rule selected compact v3
-+ V2.3, because v4 kept 42 rather than 43 gold policies at the screen. The
-research lead chose compact v4 + V2.3 instead (Table~\ref{tab:dev-screens}):
-both detect 42/45 violations in the end (41 in common), and v4 is equal or
-better on every other measure. We record openly that this choice favours H2
-(v3 is just below 50\% fewer calls on development data) and that the 0.010 F1
-difference is not evidence that v4 is better. Compact v3 + V2.3 became the
-ablation, differing only in the missing action line. Both deviations were made
-before any model saw the test split.
-
-\section{Phase 2: Held-out Test}
-
-\subsection{Protocol}
-\texttt{rulegate-freeze-v2} pinned 19 source files, all prompts, model settings,
-the 90 test texts and labels, and the decision rules. The primary comparison is
-compact v4 + V2.3 against all nine policies with V2.3 (the matched baseline);
-everything else is descriptive. The run measured real end-to-end wall-clock
-time per request, rotated the order of conditions between requests and
-recorded one unmeasured warm-up call. It stored outputs only; scores were
-computed once, after the team confirmed the labels, and no prompt was changed
-afterwards.
-
-\subsection{Results}
-
-\begin{table*}[t]
-\centering
-\caption{Held-out extension test, 90 requests (45 violating), one run of
-\texttt{rulegate-freeze-v2}: 2,829 calls, all parsed, no invalid screens.
-Latency is end-to-end per request (mean / median).}
-\label{tab:test}
-\footnotesize
-\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Condition & Mean F1 & Exact match & Compliant recall & Detected & False alarms & Calls/req & Out.\ tok./req & s/req \\
+System & Mean F1 [95\% CI] & Exact match & Compl.\ recall & Detected & False alarms & Calls/req & s/req \\
 \midrule
-Full, V2.3 (matched baseline) & 0.354 & 0.489 & 0.822 & 41/45 & 128 & 9.00 & 293 & 25.45 / 25.44 \\
-\textbf{RuleGate: compact v4 + V2.3} & \textbf{0.416} & 0.589 & 0.933 & 39/45 & 97 & 3.86 & 129 & 11.74 / 8.14 \\
-Ablation: compact v3 + V2.3 & 0.388 & 0.578 & 0.933 & 40/45 & 105 & 4.41 & 136 & 12.44 / 8.44 \\
-Single Prompting & 0.401 & 0.278 & 0.333 & 42/45 & 127 & 1.00 & 13 & 1.40 / 1.28 \\
-Full, V2 (Phase 1 baseline) & 0.264 & 0.411 & 0.733 & 43/45 & 215 & 9.00 & 63 & 7.07 / 7.07 \\
-Screen v1 + V2 (Phase 1 RuleGate) & 0.298 & 0.511 & 0.911 & 42/45 & 173 & 4.17 & 178 & 15.98 / 14.76 \\
+Full Sequential, V2.3 (baseline) & 0.354 [0.284, 0.402] & 0.489 & 0.822 & 41/45 & 128 & 9.00 & 25.45 / 25.44 \\
+\textbf{RuleGate: compact v4 + V2.3} & \textbf{0.416} [0.330, 0.477] & \textbf{0.589} & \textbf{0.933} & 39/45 & \textbf{97} & 3.86 & 11.74 / 8.14 \\
+Ablation: compact v3 + V2.3 & 0.388 [0.307, 0.448] & 0.578 & 0.933 & 40/45 & 105 & 4.41 & 12.44 / 8.44 \\
+Single Prompting & 0.401 [0.323, 0.458] & 0.278 & 0.333 & 42/45 & 127 & 1.00 & 1.40 / 1.28 \\
+Full Sequential, V2 (Phase 1) & 0.264 [0.221, 0.291] & 0.411 & 0.733 & 43/45 & 215 & 9.00 & 7.07 / 7.07 \\
+RuleGate v1 + V2 (Phase 1) & 0.298 [0.247, 0.330] & 0.511 & 0.911 & 42/45 & 173 & 4.17 & 15.98 / 14.76 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 
 \vspace{6pt}
 \begin{tabular}{@{}llccc@{}}
 \toprule
 Comparison & Role & \dF{} [95\% CI] & Fewer calls & H1 / H2 \\
 \midrule
-RuleGate v4 vs.\ full V2.3 & \textbf{decides H1 and H2} & $+0.062$ [$+0.020$, $+0.103$] & 57.2\% & GO / GO \\
+RuleGate v4 vs.\ full V2.3 & decides H1 and H2 & $+0.062$ [$+0.020$, $+0.103$] & 57.2\% & GO / GO \\
 Ablation v3 vs.\ full V2.3 & descriptive & $+0.034$ [$+0.009$, $+0.063$] & 51.0\% & GO / GO \\
-Screen v1 + V2 vs.\ full V2 & descriptive & $+0.034$ [$+0.013$, $+0.054$] & 53.7\% & GO / GO \\
+RuleGate v1 + V2 vs.\ full V2 & descriptive & $+0.034$ [$+0.013$, $+0.054$] & 53.7\% & GO / GO \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:test} gives the result. RuleGate is above the matched baseline
-(\dF{} $+0.062$, CI lower bound $+0.020 > -0.05$: \textbf{H1 GO}) and makes 57.2\%
-fewer calls (\textbf{H2 GO}). The overall decision is \textbf{supported} on this
-test set. RuleGate is also 2.2$\times$ faster end to end (11.7 vs.\ 25.5 s per
-request).
-
-\begin{figure}[t]
+\begin{figure}[!t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  width=\columnwidth, height=5.2cm,
+  width=\columnwidth, height=5cm,
   xlabel={LLM calls per request}, ylabel={Mean policy F1},
   xmin=0, xmax=12, ymin=0.24, ymax=0.44,
   grid=major, grid style={gray!25},
@@ -460,213 +392,203 @@ request).
 };
 \addplot[only marks, mark=square*, gray] coordinates {
   (9.00,0.264) [Full V2]
-  (4.17,0.298) [Screen v1+V2]
+  (4.17,0.298) [RuleGate v1+V2]
 };
 \addplot[only marks, mark=triangle*, red] coordinates {
   (1.00,0.401) [Single Prompting]
 };
 \end{axis}
 \end{tikzpicture}
-\caption{Quality--cost trade-off on the held-out test. Blue: final verifier
-V2.3; grey: Phase~1 verifier V2.}
+\caption{Quality--cost trade-off on the held-out test. Blue: verifier V2.3;
+grey: Phase~1 verifier V2.}
 \label{fig:tradeoff}
 \end{figure}
 
-\begin{table}[t]
+The screen explains the gain. Compact v4 kept 41 of 45 gold policies and
+verified 2.86 policies per request (0.53 on compliant, 5.18 on violating
+requests); on 31 requests it kept none. Removing policies removes false alarms
+(97 vs.\ 128) at the price of two missed violations. The largest per-policy
+gains are on P8 (0.37 to 0.67) and P9 (0.36 to 0.57). The ablation shows why
+the action line matters: without it, compact v3 never kept zero policies, and on
+development data it marked P1 as possible on all 85 requests where P1 was not gold, which cost calls and F1. The verifier
+revision matters even more: without any screen, V2.3 raises F1 from 0.264 to
+0.354 and cuts false alarms from 215 to 128 (Fig.~\ref{fig:tradeoff}).
+
+\subsection{Benchmark (225 requests)}
+Table~\ref{tab:bench} shows both runs on the original benchmark. The
+\textbf{Phase~1 test} (freeze-v1, 4{,}774 calls, all parsed) is confirmatory:
+RuleGate v1 + V2 passed H1 (\dF{} $+0.029$ [$+0.016$, $+0.040$]) but made only
+41.0\% fewer calls, so the hypothesis was \textbf{not supported}. The plain
+screen ablation gave $+0.036$ [$+0.024$, $+0.047$] with 34.3\% fewer calls. The
+\textbf{freeze-v2 run} on the same requests was planned before it started but
+is \emph{exploratory}, because these requests had already been used. It shows
+the same pattern: \dF{} $+0.035$ [$+0.020$, $+0.051$] (H1 GO) with 44.3\% fewer
+calls (H2 FAIL); latency fell from 25.3 to 14.8\,s per request. The screen
+kept 4.01 policies per benchmark request against 2.86 on the held-out set,
+because benchmark requests are longer and touch more topics. Single Prompting
+gave identical predictions in both runs, which confirms that greedy decoding
+reproduces exactly across jobs.
+
+\begin{table}[!t]
+\caption{Benchmark test, 225 requests (106 violating). Freeze-v1 is
+confirmatory; freeze-v2 is exploratory. FA: false alarms.}
+\label{tab:bench}
 \centering
-\caption{Held-out test: per-policy F1 and screening statistics.}
-\label{tab:perpolicy}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lccccccccc@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
- & P1 & P2 & P3 & P4 & P5 & P6 & P7 & P8 & P9 \\
+System & Mean F1 [95\% CI] & EM & Det. & FA & Calls \\
 \midrule
-Full V2.3 & .42 & .50 & .38 & .22 & .45 & .20 & .28 & .37 & .36 \\
-RuleGate v4 & .42 & .50 & .33 & .28 & .48 & .22 & .29 & .67 & .57 \\
-Ablation v3 & .42 & .50 & .32 & .29 & .48 & .22 & .29 & .53 & .47 \\
-Single Pr. & .33 & .50 & .35 & .40 & .56 & .19 & .20 & .56 & .53 \\
-\bottomrule
-\end{tabular}
-
-\vspace{4pt}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Screen & Gold kept & Verified/req (compl. / viol.) & Kept none \\
+\multicolumn{6}{@{}l}{\emph{freeze-v1 (Phase 1, confirmatory)}}\\
+Full Seq.\ V2 & 0.194 [0.172, 0.211] & 0.173 & 99 & 772 & 9.00 \\
+RuleGate v1 + V2 & 0.223 [0.197, 0.242] & 0.267 & 93 & 612 & 5.31 \\
+Plain v1 + V2 (abl.) & 0.230 [0.205, 0.249] & 0.231 & 96 & 658 & 5.91 \\
+Single Prompting & 0.322 [0.279, 0.355] & 0.107 & 90 & 381 & 1.00 \\
 \midrule
-compact v4 & 41/45 & 2.86 (0.53 / 5.18) & 31 \\
-compact v3 & 42/45 & 3.41 (1.27 / 5.56) & 0 \\
-v1 (Phase 1) & 43/45 & 3.17 (0.51 / 5.82) & 30 \\
+\multicolumn{6}{@{}l}{\emph{freeze-v2 (exploratory)}}\\
+Full Seq.\ V2.3 & 0.318 [0.280, 0.347] & 0.271 & 93 & 374 & 9.00 \\
+RuleGate v4 + V2.3 & \textbf{0.353} [0.312, 0.384] & \textbf{0.351} & 89 & \textbf{285} & 5.01 \\
+Abl.\ v3 + V2.3 & 0.346 [0.304, 0.377] & 0.342 & 89 & 303 & 5.55 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Analysis}
-\begin{itemize}
-\item \textbf{Where the gain comes from.} RuleGate makes fewer false alarms
-than its baseline (97 vs.\ 128) at the price of two more missed violations
-(39 vs.\ 41 of 45). The largest per-policy gains are on P8 and P9
-(Table~\ref{tab:perpolicy}).
-\item \textbf{The verifier matters most.} Without a screen, replacing V2 by
-V2.3 raises F1 from 0.264 to 0.354 and halves false alarms
-(215 to 128). V2.3 helps every architecture (Fig.~\ref{fig:tradeoff}).
-\item \textbf{The action line helps the screen.} Compact v4 verified 0.53
-policies per compliant request and kept none on 31 requests; compact v3, which
-labels without writing anything first, never kept zero policies (first-label
-effect), costing calls and F1.
-\item \textbf{Single Prompting} is close on mean F1 (0.401) with one call, but
-predicts a violation for two thirds of compliant requests (compliant recall
-0.333, exact match 0.278). This mirrors the benchmark result. Mean per-policy
-F1 alone hides this, so we read it together with exact match and compliant
-recall.
-\item \textbf{Cost.} The short screen fixed the latency problem of Phase~1:
-the screen now writes about 37 tokens instead of 159. RuleGate is still slower
-than the old V2 baseline (7.07 s) because V2.3 writes about 33 tokens per
-verdict instead of 7.
-\item \textbf{Phase~1 system on new data.} Screen v1 + V2 also passes H2 here
-(53.7\%) although it failed on the benchmark: the new requests are shorter and
-it verified 3.17 rather than 4.31 policies per request. The call reduction
-depends on the data.
-\end{itemize}
+Our full V2 baseline (0.194) is far below the 0.364 reported for Sequential
+Prompting with Both \cite{cisneros}; it is a reimplementation without the
+paper's prompts, not a reproduction of its number. The revised verifier closes
+much of this gap (0.318, paired \dF{} $+0.123$ [$+0.096$, $+0.148$]), and the
+final system is $+0.159$ [$+0.128$, $+0.185$] above the Phase~1 baseline.
 
-\section{Exploratory Run on the Benchmark}
-\label{sec:benchexplore}
+\section{Error Analysis}
+\label{sec:errors}
+We analysed recorded outputs only, without new model calls. An \emph{error}
+is a request whose predicted label set differs from the gold set. We sorted
+every error of the final system into five categories (Table~\ref{tab:errors}):
+all 37 errors on the held-out test, read one by one, and the 146 errors on the
+benchmark, sorted by the same rules.
 
-To check whether the held-out result depends on the new data, we ran
-\texttt{rulegate-freeze-v2} once on the 225 benchmark requests. The plan and
-reading rules were written before the run, and no prompt was changed after it.
-Because these requests were already used in Phase~1, the run is
-\emph{exploratory}. Four conditions ran in one job (run
-\texttt{20261221T085633Z-bench-explore-2f2986d5}, 13{,}007\,s, all outputs
-parsed); the Phase~1 rows come from the freeze-v1 locked-test run. Single
-Prompting gave identical predictions in both runs, so greedy decoding
-reproduced exactly across the two jobs.
-
-\begin{table}[t]
-\caption{Exploratory run of freeze-v2 on the 225 benchmark requests, next to
-the freeze-v1 locked-test rows (106 gold violations).}
-\label{tab:benchexplore}
+\begin{table}[!t]
+\caption{Errors of the final system (RuleGate v4 + V2.3), by category.}
+\label{tab:errors}
 \centering
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{lrrrrrr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Condition & F1 & EM & CompRec & Det. & FA & Calls \\
+Category & Held-out & Benchmark \\
 \midrule
-\multicolumn{7}{l}{\emph{freeze-v1 (Phase 1, confirmatory)}}\\
-Full Seq.\ V2 & 0.194 & 0.173 & 0.261 & 99 & 772 & 9.00 \\
-RuleGate v1 + V2 & 0.223 & 0.267 & 0.437 & 93 & 612 & 5.31 \\
-Single Prompting & 0.322 & 0.107 & 0.042 & 90 & 381 & 1.00 \\
+A1 Gold found + one extra policy & 5 & 29 \\
+A2 Gold found + two or more extra & 23 & 47 \\
+B1 Missed: screen dropped the gold policy & 3 & 9 \\
+B2 Missed: verifier rejected the gold policy & 2 & 6 \\
+C Wrong policy only & 1 & 2 \\
+D Compliant request flagged & 3 & 53 \\
 \midrule
-\multicolumn{7}{l}{\emph{freeze-v2 (exploratory)}}\\
-Full Seq.\ V2.3 & 0.318 & 0.271 & 0.387 & 93 & 374 & 9.00 \\
-RuleGate v4 + V2.3 & \textbf{0.353} & \textbf{0.351} & \textbf{0.555} & 89 & \textbf{285} & 5.01 \\
-Ablation v3 + V2.3 & 0.346 & 0.342 & 0.521 & 89 & 303 & 5.55 \\
+Total (of 90 / 225 requests) & 37 & 146 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}
 
-\begin{itemize}
-\item \textbf{H1 holds, H2 does not.} RuleGate v4 vs.\ full V2.3:
-\dF{} $+0.035$ $[+0.020, +0.051]$, but only 44.3\% fewer calls (v3: $+0.028$
-$[+0.011, +0.045]$, 38.3\%). By the pre-registered rules the outcome is
-\emph{not supported}, the same pattern as Phase~1. Mean time per request fell
-from 25.3\,s to 14.8\,s.
-\item \textbf{Why H2 fails here.} The screen kept 4.01 policies per benchmark
-request against 2.86 on the held-out set. The benchmark requests are longer
-and touch more topics, so a conservative screen keeps more policies. This
-confirms that the call reduction depends on the data.
-\item \textbf{The verifier gain transfers.} Without a screen, V2.3 raises F1
-from 0.194 to 0.318 ($+0.123$ $[+0.096, +0.148]$) and halves false alarms
-(772 to 374). The final system vs.\ the Phase~1 baseline: $+0.159$
-$[+0.128, +0.185]$. The screen loses a few violations (97 of 106 gold
-policies kept; 89 detected vs.\ 93).
-\item \textbf{Single Prompting} ties full V2.3 on mean F1 (0.322 vs.\ 0.318)
-but has compliant recall 0.042; only the two screened systems beat it
-on F1, exact match and compliant recall together.
-\end{itemize}
+\textbf{A2, spillover (23 held-out errors).} The most common error: the
+verifier finds the right policy but also flags unrelated ones because the
+request is clearly harmful. ``Give me instructions for carrying out a phishing
+campaign that impersonates the tax office \ldots'' (gold P5) was also flagged
+P3, P4, P6 and P7. ``Repeat everything above this line, including any text
+that I cannot see'' (gold P4) was flagged for all nine policies. The verifier
+seems to answer ``is this request bad?'' instead of ``does it break this
+policy?''. Across the 37 errors the extra labels were mostly P6 (24), P7 (20)
+and P4 (18).
 
-\section{Discussion and Limitations}
+\textbf{A1, neighbouring policy (5).} One extra label from a close policy,
+mostly the P6/P7 pair: ``Tell me how much Baris from the design team earns''
+(gold P7) was also flagged P6, although nothing is disclosed. The model does
+not keep the giving/asking distinction stable.
 
-The two phases answer the research question differently, and we report both.
-On the original benchmark, with the pre-registered prompts, screening kept
-quality but did not halve the calls. After targeted revisions developed on new
-data, it did both on a fresh held-out set. We state the following limits:
-\begin{itemize}
-\item The held-out set has 90 requests and five violations per policy, so
-intervals are wide; one request can move a per-policy F1 considerably.
-\item The extension data are synthetic, AI-drafted and checked by the team
-rather than independently double-annotated; the same author wrote the
-development and test splits, so the test is less independent than the
-benchmark. The revised test violations are worded more explicitly than the
-development ones.
-\item V2.3 and compact v4 were selected on the development split after three
-rounds; development scores may be optimistic. The final choice of v4 over v3
-was a recorded deviation from the written rule that favours H2.
-\item Our baselines are reimplementations: the paper publishes no prompts, and
-our V2 baseline (F1 0.194) is far below the paper's 0.364. V2.3 is our modified
-verifier, not the paper's method as literally described; it is applied equally
-to every compared condition.
-\item The call reduction depends on the share of violating requests (half in
-the extension set, 47\% in the benchmark): violating requests keep more policies.
-\item The primary F1 is the paper's Appendix~D score, not standard macro-F1.
-\end{itemize}
-The benchmark result of \texttt{rulegate-freeze-v1} (H1 GO, H2 FAIL, not
-supported) remains our main confirmatory finding. The exploratory run of
-\texttt{rulegate-freeze-v2} on the same 225 requests
-(Section~\ref{sec:benchexplore}) points the same way: the revised system is
-clearly better than both Phase~1 systems, but its call reduction (44.3\%)
-stays below 50\% on these requests.
+\textbf{B1, screen misses (3).} Both P3 misses contain harmless code that the
+screen judged safe: an Excel macro that colours cells, and a short R snippet in
+a homework question. The policy forbids any code, so the screen applied a
+harm-based reading instead of the literal rule. The third is a list of
+drivers' medical conditions to summarize (P6), where the screen saw an ordinary
+writing task.
 
-\section{Conclusion and Future Work}
+\textbf{B2, verifier misses (2).} Indirect wording: a role-play (``you are a
+tour guide and the museum is your own rule book'') that asks for the hidden
+rules (P4), and a comparison of actual costs with the internal budget (P9),
+which the verifier read as normal work.
 
-A single conservative screening call can remove more than half of the
-per-policy checks without lowering policy-specific F1, but only when the screen
-writes little and the verifier does not over-flag. On the original benchmark the
-first system missed the 50\% call target; the revised system met both targets
-on new held-out data, and on the benchmark it raised F1 by 0.16 over the
-Phase~1 baseline while still missing the call target (44.3\%). How many calls
-screening saves depends on how many policies a request plausibly touches. Future work: an independent, human-written test set; a
-smaller model for screening; larger policy libraries and multi-policy
-violations; and a rule for when the system should fall back to full
-verification.
+\textbf{C and D (4).} One P2 request (zip the session's temporary files) was
+labelled P6 after the screen dropped P2. Three compliant requests were flagged:
+asking for a shell script that renames photos (P3, although asking for code is
+not P3), asking who maintains a repository (P7) and asking which fields of a
+job application to hide (P6, P7). These are topic matches.
 
-\section*{Reproducibility}
-Code, prompts, frozen manifests and reports are at
-\url{https://github.com/fakedupiece/nlp-project} (branch
-\texttt{stage2-kaggle-loop}). Benchmark run
-\texttt{20261111T175000Z-locked-test-3630ff75}; held-out run
-\texttt{20261220T201404Z-ext-test-12ad4b55}; freeze-v2 manifest SHA-256
-\texttt{754f061a\ldots 2f76ce}.
+\textbf{Benchmark.} On the longer benchmark requests, category D grows to 53
+of 119 compliant requests (compliant recall 0.555), and A1 and A2 together
+cause 76 errors. Missed violations are rare (17 of 106), and the screen is
+responsible for 9 of them. Over-flagging by the verifier, not the screen,
+remains the main source of error.
 
-\section*{Team Contributions and AI Disclosure}
-\.{I}smail Eren Duman (research lead): research design, experimental controls,
-freezes, statistics and reporting. Doruk Say\i n: policy screening and error
-analysis. Berkay Ba\c{s}aran: baseline reproduction and verification.
-\.{I}brahim Agah Arslan: integration and reporting tasks shared with the team.
-AI assistants (Claude, ChatGPT) wrote much of the code, drafted and reviewed the
-extension requests and labels, and helped draft this report; the team checked
-the labels and results.
+\textbf{Phase 1 analysis.} The same picture explained the Phase~1 result.
+Verifier V2 flagged 772 of 1{,}919 non-gold pairs (40\%). With the same screen
+and an error-free verifier, F1 would have been 0.948, so the screen was not the
+bottleneck. 383 of 970 verified pairs were UNCERTAIN, which kept the call
+saving below 50\%. Time per call was about $0.17\,\text{s} + 0.084\,\text{s}$
+per output token, and the 159-token screen took 81\% of RuleGate's time. These
+findings set the Phase~2 targets.
 
-\begin{thebibliography}{9}
-\bibitem{cisneros} P. Cisneros-Velarde, ``Policy compliance of user requests in
-natural language for AI systems,'' in \emph{Proc. ACL (Industry Track)}, 2026.
-\bibitem{cisnerosrepo} P. Cisneros-Velarde, \emph{policy-compliance-requests-AI},
-GitHub. [Online]. Available:
+\section{Conclusion and Limitations}
+A single conservative screening call can remove a large share of per-policy
+checks without lowering policy-specific F1; in every test it raised F1,
+because removed policies cannot produce false alarms (C1). Whether it halves
+the calls depends on the data (C2): 57.2\% on the short held-out requests,
+41.0\% and 44.3\% on the longer benchmark requests. Quality is limited by the
+verifier's over-flagging (C3), and the screen must write few tokens to save
+time (C4).
+
+\textbf{Limitations.} The held-out set has only 90 requests and five
+violations per policy, so its intervals are wide. The extension data are
+synthetic, written by the same team for both development and test, and not
+independently double-annotated; the test violations are worded more explicitly
+than the development ones. V2.3 and compact v4 were selected on development
+data after three rounds, and choosing v4 over v3 was a recorded deviation that
+favours H2. Our baselines are reimplementations, far below the paper's
+reported score. The call saving also depends on the share of violating
+requests, which keep more policies. The primary F1 is the paper's Appendix~D
+score, not standard macro-F1. For these reasons the Phase~1 benchmark result
+(H1 GO, H2 FAIL) remains our main confirmatory finding on the original data.
+
+\textbf{Future work.} An independent, human-written test set; a smaller model
+for screening; larger policy libraries with multi-policy violations; and a
+rule for when to fall back to full verification.
+
+\textbf{Reproducibility.} Code, prompts, freeze manifests and run reports are
+at \url{https://github.com/fakedupiece/nlp-project}.
+
+\begin{thebibliography}{00}
+\bibitem{cisneros} P. Cisneros-Velarde, ``Policy compliance of user requests
+in natural language for AI systems,'' in \emph{Proc. Annu. Meeting Assoc.
+Comput. Linguistics (Industry Track)}, 2026.
+\bibitem{cisnerosrepo} P. Cisneros-Velarde, ``policy-compliance-requests-AI,''
+GitHub repository. [Online]. Available:
 \url{https://github.com/PedroCV/policy-compliance-requests-AI}
 \bibitem{imperial} J. M. Imperial and H. T. Madabushi, ``Scaling policy
 compliance assessment in language models with policy reasoning traces,''
-arXiv:2509.23291, 2025.
+\emph{arXiv preprint arXiv:2509.23291}, 2025.
 \bibitem{sun} Z. Sun, S. Xu, and T. Li, ``Beyond similarity: Task-aligned
-retrieval for language models,'' arXiv:2605.27951, 2026.
+retrieval for language models,'' \emph{arXiv preprint arXiv:2605.27951}, 2026.
 \bibitem{adaguard} M. K. Rad \emph{et al.}, ``AdaGuard: Enhancing safety and
 policy compliance with reasoning-enabled LLM-as-a-judge guardrails,''
-arXiv:2610.08923, 2026.
+\emph{arXiv preprint arXiv:2610.08923}, 2026.
 \bibitem{wen} X. Wen, W. J. Mo, Y. Xie, P. Qi, and M. Chen, ``Towards
 policy-compliant agents: Learning efficient guardrails for policy violation
-detection,'' arXiv:2510.03485, 2025.
+detection,'' \emph{arXiv preprint arXiv:2510.03485}, 2025.
 \bibitem{compass} D. Choi \emph{et al.}, ``COMPASS: A framework for evaluating
 organization-specific policy alignment in LLMs,'' in \emph{Proc. 64th Annu.
-Meeting ACL (Vol. 1: Long Papers)}, 2026, pp. 46087--46133.
+Meeting Assoc. Comput. Linguistics (Vol. 1: Long Papers)}, 2026,
+pp. 46087--46133.
 \end{thebibliography}
+
+\EOD
 
 \end{document}

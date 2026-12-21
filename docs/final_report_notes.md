@@ -249,6 +249,21 @@ Comparison file: `results/bench_explore/20261221T085633Z-bench-explore-2f2986d5-
 - Per-policy F1 P1-P9: full V2.3 .42 .50 .34 .21 .34 .17 .23 .26 .38;
   v4 .43 .56 .37 .20 .35 .20 .26 .38 .44; SP .34 .46 .28 .43 .39 .16 .18 .32 .35.
 
+## 6d. Report statistics added for the IEEE Access version (2026-12-21)
+
+Descriptive, from stored outputs only (`scripts/system_ci.py`,
+`results/report_stats/system_ci.md`).
+
+- Per-system 95% bootstrap intervals (10,000 replicates, seed 484654, same
+  draws for all systems of a test set). Held-out: full V2.3 0.354 [0.284,
+  0.402], v4 0.416 [0.330, 0.477], v3 0.388 [0.307, 0.448], SP 0.401 [0.323,
+  0.458]. Benchmark: old full V2 0.194 [0.172, 0.211], v4 0.353 [0.312, 0.384].
+- Error categories of the final system (request-level errors): held-out 37 =
+  A1 gold + 1 extra 5, A2 gold + 2+ extras 23, B1 screen dropped gold 3,
+  B2 verifier rejected gold 2, C wrong policy only 1, D compliant flagged 3.
+  Benchmark 146 = 29 / 47 / 9 / 6 / 2 / 53. Extra labels mostly P6, P7, P4.
+- All 37 held-out errors read one by one; examples in the report.
+
 ## 7. Points to state openly
 
 - Our baseline is a reimplementation; the paper publishes no prompts. Its F1
