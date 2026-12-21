@@ -1,0 +1,95 @@
+{
+  "requests": 225,
+  "conditions": {
+    "old_full_v2": {
+      "mean_policy_f1": 0.19441434259930926,
+      "exact_match": 0.17333333333333334,
+      "compliant_recall": 0.2605042016806723,
+      "gold_detected": 99,
+      "false_alarms": 772
+    },
+    "old_rulegate_v1_v2": {
+      "mean_policy_f1": 0.22297368021636915,
+      "exact_match": 0.26666666666666666,
+      "compliant_recall": 0.4369747899159664,
+      "gold_detected": 93,
+      "false_alarms": 612
+    },
+    "old_plain_v1_v2": {
+      "mean_policy_f1": 0.23040977000103757,
+      "exact_match": 0.2311111111111111,
+      "compliant_recall": 0.36134453781512604,
+      "gold_detected": 96,
+      "false_alarms": 658
+    },
+    "old_single_prompting": {
+      "mean_policy_f1": 0.3222889360613796,
+      "exact_match": 0.10666666666666667,
+      "compliant_recall": 0.04201680672268908,
+      "gold_detected": 90,
+      "false_alarms": 381
+    },
+    "full_v2_3": {
+      "mean_policy_f1": 0.3175794580176381,
+      "exact_match": 0.27111111111111114,
+      "compliant_recall": 0.3865546218487395,
+      "gold_detected": 93,
+      "false_alarms": 374
+    },
+    "rulegate_v4_v2_3": {
+      "mean_policy_f1": 0.3530536801259616,
+      "exact_match": 0.3511111111111111,
+      "compliant_recall": 0.5546218487394958,
+      "gold_detected": 89,
+      "false_alarms": 285
+    },
+    "ablation_v3_v2_3": {
+      "mean_policy_f1": 0.3458113337313048,
+      "exact_match": 0.3422222222222222,
+      "compliant_recall": 0.5210084033613446,
+      "gold_detected": 89,
+      "false_alarms": 303
+    },
+    "single_prompting": {
+      "mean_policy_f1": 0.3222889360613796,
+      "exact_match": 0.10666666666666667,
+      "compliant_recall": 0.04201680672268908,
+      "gold_detected": 90,
+      "false_alarms": 381
+    }
+  },
+  "comparisons": [
+    {
+      "condition": "full_v2_3",
+      "baseline": "old_full_v2",
+      "meaning": "verifier V2 -> V2.3, no screen",
+      "delta_f1": 0.12316511541832884,
+      "ci_low": 0.09603969647580791,
+      "ci_high": 0.1476830265710917
+    },
+    {
+      "condition": "rulegate_v4_v2_3",
+      "baseline": "old_rulegate_v1_v2",
+      "meaning": "freeze-v1 RuleGate -> freeze-v2 RuleGate",
+      "delta_f1": 0.13007999990959246,
+      "ci_low": 0.10064946393515722,
+      "ci_high": 0.15691926223340627
+    },
+    {
+      "condition": "rulegate_v4_v2_3",
+      "baseline": "old_full_v2",
+      "meaning": "final system vs mid-project baseline",
+      "delta_f1": 0.15863933752665235,
+      "ci_low": 0.12756500308777632,
+      "ci_high": 0.18527389330926236
+    },
+    {
+      "condition": "single_prompting",
+      "baseline": "old_single_prompting",
+      "meaning": "same prompt, two runs",
+      "delta_f1": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0
+    }
+  ]
+}

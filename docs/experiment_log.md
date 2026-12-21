@@ -274,3 +274,16 @@ after the team's label confirmation.
   exploratory. Added `rulegate.bench_explore` and Kaggle mode `bench-explore`
   (own one-run guard per freeze and mode). No frozen file changed; freeze-v2
   manifest still `754f061a…`.
+
+## 2026-12-21 — Exploratory benchmark run (freeze-v2 on the 225 requests): NOT SUPPORTED
+
+Classification: exploratory (requests already used in Phase 1).
+
+- Run `20261221T085633Z-bench-explore-2f2986d5` (code `2f2986d`, kernel v16),
+  4 conditions, all parsed, no invalid screens, 13,007 s.
+- v4 + V2.3 vs full V2.3: F1 0.353 vs 0.318, +0.035 [+0.020, +0.051] (H1 GO);
+  44.3% fewer calls (H2 FAIL). v3: +0.028, 38.3%.
+- Next to freeze-v1: full V2.3 vs old full V2 +0.123; v4 vs old full V2
+  +0.159. Single Prompting identical to the freeze-v1 run.
+- Compare: `results/bench_explore/20261221T085633Z-bench-explore-2f2986d5-compare.md`.
+  No prompt changes after this result.

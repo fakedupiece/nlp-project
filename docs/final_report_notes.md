@@ -220,6 +220,35 @@ How to read it:
   confirmatory result for the original benchmark. No prompt was changed after
   this test.
 
+## 6c. Exploratory run of freeze-v2 on the 225 benchmark requests (2026-12-21)
+
+Run `20261221T085633Z-bench-explore-2f2986d5` (code `2f2986d`), 4 conditions,
+13,007 s, all parsed. Exploratory: the 225 requests were already used. Plan
+written before the run (`docs/extension_plan.md`); no prompt changed after.
+Comparison file: `results/bench_explore/20261221T085633Z-bench-explore-2f2986d5-compare.md`.
+
+| Condition | F1 | EM | CompRec | Detected | False alarms | Calls/req | s/req |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| old full V2 (freeze-v1) | 0.194 | 0.173 | 0.261 | 99/106 | 772 | 9.00 | |
+| old RuleGate v1 + V2 | 0.223 | 0.267 | 0.437 | 93/106 | 612 | 5.31 | |
+| full V2.3 | 0.318 | 0.271 | 0.387 | 93/106 | 374 | 9.00 | 25.3 |
+| RuleGate v4 + V2.3 | 0.353 | 0.351 | 0.555 | 89/106 | 285 | 5.01 | 14.8 |
+| ablation v3 + V2.3 | 0.346 | 0.342 | 0.521 | 89/106 | 303 | 5.55 | 15.6 |
+| Single Prompting | 0.322 | 0.107 | 0.042 | 90/106 | 381 | 1.00 | 1.4 |
+
+- v4 vs full V2.3: +0.035 [+0.020, +0.051] (H1 GO), 44.3% fewer calls (H2
+  FAIL) -> NOT SUPPORTED (exploratory). v3: +0.028 [+0.011, +0.045], 38.3%.
+- Same pattern as Phase 1: quality kept, calls not halved. Screen kept 4.01
+  policies per request here vs 2.86 on the held-out set.
+- Verifier gain transfers: full V2.3 vs old full V2 +0.123 [+0.096, +0.148];
+  final system vs old full V2 +0.159 [+0.128, +0.185]; v4 vs old RuleGate
+  +0.130 [+0.101, +0.157].
+- Screen kept 97/106 gold policies (v3: 99/106).
+- Single Prompting predictions identical to the freeze-v1 run (delta 0.000):
+  greedy decoding reproduces across jobs.
+- Per-policy F1 P1-P9: full V2.3 .42 .50 .34 .21 .34 .17 .23 .26 .38;
+  v4 .43 .56 .37 .20 .35 .20 .26 .38 .44; SP .34 .46 .28 .43 .39 .16 .18 .32 .35.
+
 ## 7. Points to state openly
 
 - Our baseline is a reimplementation; the paper publishes no prompts. Its F1

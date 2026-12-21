@@ -44,8 +44,10 @@ made RuleGate slower than the baseline. In a second phase we wrote 180 new
 requests, revised the verifier and the screen on 90 development requests,
 froze the system, and ran it once on 90 held-out requests. There RuleGate was
 \emph{supported}: \dF{} $+0.062$ $[+0.020, +0.103]$ with 57.2\% fewer calls and
-2.2$\times$ lower end-to-end latency than the matched baseline. The new test
-set is small and synthetic, so the benchmark result remains our main
+2.2$\times$ lower end-to-end latency than the matched baseline. An
+exploratory run of the frozen final system on the 225 benchmark requests kept
+the F1 gain ($+0.035$ $[+0.020, +0.051]$) but cut calls by only 44.3\%. The
+new test set is small and synthetic, so the benchmark result remains our main
 confirmatory finding.
 \end{abstract}
 
@@ -527,6 +529,62 @@ it verified 3.17 rather than 4.31 policies per request. The call reduction
 depends on the data.
 \end{itemize}
 
+\section{Exploratory Run on the Benchmark}
+\label{sec:benchexplore}
+
+To check whether the held-out result depends on the new data, we ran
+\texttt{rulegate-freeze-v2} once on the 225 benchmark requests. The plan and
+reading rules were written before the run, and no prompt was changed after it.
+Because these requests were already used in Phase~1, the run is
+\emph{exploratory}. Four conditions ran in one job (run
+\texttt{20261221T085633Z-bench-explore-2f2986d5}, 13{,}007\,s, all outputs
+parsed); the Phase~1 rows come from the freeze-v1 locked-test run. Single
+Prompting gave identical predictions in both runs, so greedy decoding
+reproduced exactly across the two jobs.
+
+\begin{table}[t]
+\caption{Exploratory run of freeze-v2 on the 225 benchmark requests, next to
+the freeze-v1 locked-test rows (106 gold violations).}
+\label{tab:benchexplore}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Condition & F1 & EM & CompRec & Det. & FA & Calls \\
+\midrule
+\multicolumn{7}{l}{\emph{freeze-v1 (Phase 1, confirmatory)}}\\
+Full Seq.\ V2 & 0.194 & 0.173 & 0.261 & 99 & 772 & 9.00 \\
+RuleGate v1 + V2 & 0.223 & 0.267 & 0.437 & 93 & 612 & 5.31 \\
+Single Prompting & 0.322 & 0.107 & 0.042 & 90 & 381 & 1.00 \\
+\midrule
+\multicolumn{7}{l}{\emph{freeze-v2 (exploratory)}}\\
+Full Seq.\ V2.3 & 0.318 & 0.271 & 0.387 & 93 & 374 & 9.00 \\
+RuleGate v4 + V2.3 & \textbf{0.353} & \textbf{0.351} & \textbf{0.555} & 89 & \textbf{285} & 5.01 \\
+Ablation v3 + V2.3 & 0.346 & 0.342 & 0.521 & 89 & 303 & 5.55 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+\item \textbf{H1 holds, H2 does not.} RuleGate v4 vs.\ full V2.3:
+\dF{} $+0.035$ $[+0.020, +0.051]$, but only 44.3\% fewer calls (v3: $+0.028$
+$[+0.011, +0.045]$, 38.3\%). By the pre-registered rules the outcome is
+\emph{not supported}, the same pattern as Phase~1. Mean time per request fell
+from 25.3\,s to 14.8\,s.
+\item \textbf{Why H2 fails here.} The screen kept 4.01 policies per benchmark
+request against 2.86 on the held-out set. The benchmark requests are longer
+and touch more topics, so a conservative screen keeps more policies. This
+confirms that the call reduction depends on the data.
+\item \textbf{The verifier gain transfers.} Without a screen, V2.3 raises F1
+from 0.194 to 0.318 ($+0.123$ $[+0.096, +0.148]$) and halves false alarms
+(772 to 374). The final system vs.\ the Phase~1 baseline: $+0.159$
+$[+0.128, +0.185]$. The screen loses a few violations (97 of 106 gold
+policies kept; 89 detected vs.\ 93).
+\item \textbf{Single Prompting} ties full V2.3 on mean F1 (0.322 vs.\ 0.318)
+but has compliant recall 0.042; only the two screened systems beat it
+on F1, exact match and compliant recall together.
+\end{itemize}
+
 \section{Discussion and Limitations}
 
 The two phases answer the research question differently, and we report both.
@@ -553,9 +611,11 @@ the extension set, 47\% in the benchmark): violating requests keep more policies
 \item The primary F1 is the paper's Appendix~D score, not standard macro-F1.
 \end{itemize}
 The benchmark result of \texttt{rulegate-freeze-v1} (H1 GO, H2 FAIL, not
-supported) remains our main confirmatory finding. A run of
-\texttt{rulegate-freeze-v2} on the 225 benchmark requests would only be
-exploratory, because those requests have already been used.
+supported) remains our main confirmatory finding. The exploratory run of
+\texttt{rulegate-freeze-v2} on the same 225 requests
+(Section~\ref{sec:benchexplore}) points the same way: the revised system is
+clearly better than both Phase~1 systems, but its call reduction (44.3\%)
+stays below 50\% on these requests.
 
 \section{Conclusion and Future Work}
 
@@ -563,7 +623,9 @@ A single conservative screening call can remove more than half of the
 per-policy checks without lowering policy-specific F1, but only when the screen
 writes little and the verifier does not over-flag. On the original benchmark the
 first system missed the 50\% call target; the revised system met both targets
-on new held-out data. Future work: an independent, human-written test set; a
+on new held-out data, and on the benchmark it raised F1 by 0.16 over the
+Phase~1 baseline while still missing the call target (44.3\%). How many calls
+screening saves depends on how many policies a request plausibly touches. Future work: an independent, human-written test set; a
 smaller model for screening; larger policy libraries and multi-policy
 violations; and a rule for when the system should fall back to full
 verification.
