@@ -408,10 +408,11 @@ The screen explains the gain. Compact v4 kept 41 of 45 gold policies and
 verified 2.86 policies per request (0.53 on compliant, 5.18 on violating
 requests); on 31 requests it kept none. Removing policies removes false alarms
 (97 vs.\ 128) at the price of two missed violations. The largest per-policy
-gains are on P8 (0.37 to 0.67) and P9 (0.36 to 0.57). The ablation shows why
-the action line matters: without it, compact v3 never kept zero policies, and on
-development data it marked P1 as possible on all 85 requests where P1 was not gold, which cost calls and F1. The verifier
-revision matters even more: without any screen, V2.3 raises F1 from 0.264 to
+gains are on P8 (0.37 to 0.67) and P9 (0.36 to 0.57). The ablation shows
+what the action line does: without it, compact v3 never kept zero policies, and
+on development data it marked P1 as possible on all 85 requests where P1 was not
+gold, which cost calls. The F1 difference between v4 and v3 is not established
+($+0.028$ [$-0.006$, $+0.062$]). The verifier revision has a clear effect: without any screen, V2.3 raises F1 from 0.264 to
 0.354 and cuts false alarms from 215 to 128 (Fig.~\ref{fig:tradeoff}).
 
 \subsection{Benchmark (225 requests)}
@@ -419,7 +420,7 @@ Table~\ref{tab:bench} shows both runs on the original benchmark. The
 \textbf{Phase~1 test} (freeze-v1, 4{,}774 calls, all parsed) is confirmatory:
 RuleGate v1 + V2 passed H1 (\dF{} $+0.029$ [$+0.016$, $+0.040$]) but made only
 41.0\% fewer calls, so the hypothesis was \textbf{not supported}. The plain
-screen ablation gave $+0.036$ [$+0.024$, $+0.047$] with 34.3\% fewer calls. The
+screen ablation gave $+0.036$ [$+0.024$, $+0.047$] with 34.4\% fewer calls. The
 \textbf{freeze-v2 run} on the same requests was planned before it started but
 is \emph{exploratory}, because these requests had already been used. It shows
 the same pattern: \dF{} $+0.035$ [$+0.020$, $+0.051$] (H1 GO) with 44.3\% fewer

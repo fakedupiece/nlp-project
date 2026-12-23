@@ -264,6 +264,24 @@ Descriptive, from stored outputs only (`scripts/system_ci.py`,
   Benchmark 146 = 29 / 47 / 9 / 6 / 2 / 53. Extra labels mostly P6, P7, P4.
 - All 37 held-out errors read one by one; examples in the report.
 
+## 6e. Complete dev and test table with intervals (2026-12-23)
+
+`python scripts/reproduce_results.py` recomputes every condition from stored
+predictions (`results/report_stats/all_results.md`); 90/90 values match the committed
+score files. No new model calls, no change to frozen results.
+
+- New: individual intervals for all 21 dev conditions, for example full V2 0.250
+  [0.209, 0.274], V2.1 0.300 [0.245, 0.338], V2.2 0.559 [0.430, 0.638], V2.3 0.435
+  [0.353, 0.489]; rejected V3 on the design split 0.131 [0.069, 0.162].
+- v4 vs v3 (F1) is not established: held-out +0.028 [-0.006, +0.062], benchmark
+  +0.007 [-0.007, +0.023]. The supported effect of the action line is fewer calls.
+- RuleGate vs Single Prompting (F1) is not established either: held-out +0.015
+  [-0.062, +0.091], benchmark +0.031 [-0.003, +0.067].
+- H1 holds in all three test runs, not in every dev combination: with V2.2, screens v1,
+  compact v2 and compact v4 have lower bounds below -0.05.
+- Baseline errors for the error analysis: held-out full V2.3 46 errors (A1 6, A2 28,
+  B2 4, C 0, D 8) vs 37 for RuleGate; benchmark 164 (23, 55, 11, 2, 73) vs 146.
+
 ## 7. Points to state openly
 
 - Our baseline is a reimplementation; the paper publishes no prompts. Its F1

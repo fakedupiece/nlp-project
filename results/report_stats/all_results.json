@@ -1,0 +1,1207 @@
+{
+ "heldout": {
+  "requests": 90,
+  "violating": 45,
+  "systems": {
+   "Full V2.3": {
+    "f1": 0.3540190262412485,
+    "f1_ci": [
+     0.28432435953898016,
+     0.4015717921683777
+    ],
+    "exact_match": 0.4888888888888889,
+    "compliant_recall": 0.8222222222222222,
+    "gold_detected": 41,
+    "false_alarms": 128,
+    "gold_kept": null,
+    "total_calls": 810,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 25.450704444444444,
+    "errors": {
+     "A1 gold + one extra": 6,
+     "A2 gold + two or more extra": 28,
+     "B2 missed: verifier rejected gold": 4,
+     "D compliant flagged": 8
+    }
+   },
+   "RuleGate v4 + V2.3": {
+    "f1": 0.4157864761313037,
+    "f1_ci": [
+     0.33026221720962157,
+     0.47678257249000283
+    ],
+    "exact_match": 0.5888888888888889,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 39,
+    "false_alarms": 97,
+    "gold_kept": 41,
+    "total_calls": 347,
+    "calls_per_request": 3.8555555555555556,
+    "seconds_per_request": 11.742676666666666,
+    "errors": {
+     "A1 gold + one extra": 5,
+     "A2 gold + two or more extra": 23,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 2,
+     "C wrong policy only": 1,
+     "D compliant flagged": 3
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.061767449890055226,
+    "delta_ci": [
+     0.020463930828568486,
+     0.10328057355442165
+    ],
+    "call_reduction": 0.5716049382716049
+   },
+   "RuleGate v3 + V2.3": {
+    "f1": 0.388132825439327,
+    "f1_ci": [
+     0.3070107699875294,
+     0.44769727864155107
+    ],
+    "exact_match": 0.5777777777777777,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 40,
+    "false_alarms": 105,
+    "gold_kept": 42,
+    "total_calls": 397,
+    "calls_per_request": 4.411111111111111,
+    "seconds_per_request": 12.435396666666666,
+    "errors": {
+     "A1 gold + one extra": 5,
+     "A2 gold + two or more extra": 25,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 2,
+     "D compliant flagged": 3
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.0341137991980785,
+    "delta_ci": [
+     0.008915083380317842,
+     0.06273867099482935
+    ],
+    "call_reduction": 0.5098765432098765
+   },
+   "Single Prompting": {
+    "f1": 0.40077471606165466,
+    "f1_ci": [
+     0.3232309602809819,
+     0.45835315596243537
+    ],
+    "exact_match": 0.2777777777777778,
+    "compliant_recall": 0.3333333333333333,
+    "gold_detected": 42,
+    "false_alarms": 127,
+    "gold_kept": null,
+    "total_calls": 90,
+    "calls_per_request": 1.0,
+    "seconds_per_request": 1.396551111111111,
+    "errors": {
+     "A1 gold + one extra": 13,
+     "A2 gold + two or more extra": 19,
+     "B2 missed: verifier rejected gold": 2,
+     "C wrong policy only": 1,
+     "D compliant flagged": 30
+    }
+   },
+   "Full V2": {
+    "f1": 0.2643835157713026,
+    "f1_ci": [
+     0.22121466723216202,
+     0.29081746803997627
+    ],
+    "exact_match": 0.4111111111111111,
+    "compliant_recall": 0.7333333333333333,
+    "gold_detected": 43,
+    "false_alarms": 215,
+    "gold_kept": null,
+    "total_calls": 810,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 7.067321111111111,
+    "errors": {
+     "A1 gold + one extra": 4,
+     "A2 gold + two or more extra": 35,
+     "B2 missed: verifier rejected gold": 2,
+     "D compliant flagged": 12
+    }
+   },
+   "RuleGate v1 + V2": {
+    "f1": 0.29829557415764313,
+    "f1_ci": [
+     0.24679114416113881,
+     0.329704063233068
+    ],
+    "exact_match": 0.5111111111111111,
+    "compliant_recall": 0.9111111111111111,
+    "gold_detected": 42,
+    "false_alarms": 173,
+    "gold_kept": 43,
+    "total_calls": 375,
+    "calls_per_request": 4.166666666666667,
+    "seconds_per_request": 15.97847888888889,
+    "errors": {
+     "A1 gold + one extra": 4,
+     "A2 gold + two or more extra": 33,
+     "B1 missed: screen dropped gold": 2,
+     "B2 missed: verifier rejected gold": 1,
+     "D compliant flagged": 4
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.03391205838634054,
+    "delta_ci": [
+     0.013368399645671629,
+     0.054138398096594806
+    ],
+    "call_reduction": 0.537037037037037
+   }
+  },
+  "other_pairs": [
+   {
+    "system": "RuleGate v4 + V2.3",
+    "against": "RuleGate v3 + V2.3",
+    "delta_f1": 0.027653650691976728,
+    "delta_ci": [
+     -0.005688499179820594,
+     0.0619375486906612
+    ]
+   },
+   {
+    "system": "RuleGate v4 + V2.3",
+    "against": "Single Prompting",
+    "delta_f1": 0.01501176006964905,
+    "delta_ci": [
+     -0.06212310069656426,
+     0.09136456968690224
+    ]
+   },
+   {
+    "system": "Full V2.3",
+    "against": "Full V2",
+    "delta_f1": 0.08963551046994589,
+    "delta_ci": [
+     0.04810882025868299,
+     0.12900289378473545
+    ]
+   }
+  ]
+ },
+ "bench": {
+  "requests": 225,
+  "violating": 106,
+  "systems": {
+   "Full V2": {
+    "f1": 0.19441434259930926,
+    "f1_ci": [
+     0.1722169051479574,
+     0.21082337829124265
+    ],
+    "exact_match": 0.17333333333333334,
+    "compliant_recall": 0.2605042016806723,
+    "gold_detected": 99,
+    "false_alarms": 772,
+    "gold_kept": null,
+    "total_calls": 2025,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 6.717618222222222,
+    "errors": {
+     "A1 gold + one extra": 6,
+     "A2 gold + two or more extra": 85,
+     "B2 missed: verifier rejected gold": 4,
+     "C wrong policy only": 3,
+     "D compliant flagged": 88
+    }
+   },
+   "RuleGate v1 + V2": {
+    "f1": 0.22297368021636915,
+    "f1_ci": [
+     0.19670441003529449,
+     0.2422708015142769
+    ],
+    "exact_match": 0.26666666666666666,
+    "compliant_recall": 0.4369747899159664,
+    "gold_detected": 93,
+    "false_alarms": 612,
+    "gold_kept": 96,
+    "total_calls": 1195,
+    "calls_per_request": 5.311111111111111,
+    "seconds_per_request": 16.848951555555555,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 76,
+     "B1 missed: screen dropped gold": 8,
+     "B2 missed: verifier rejected gold": 1,
+     "C wrong policy only": 4,
+     "D compliant flagged": 67
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.028559337617059893,
+    "delta_ci": [
+     0.015878244031574545,
+     0.0399719897453561
+    ],
+    "call_reduction": 0.40987654320987654
+   },
+   "Plain v1 + V2": {
+    "f1": 0.23040977000103757,
+    "f1_ci": [
+     0.2051274958536524,
+     0.24934046731123027
+    ],
+    "exact_match": 0.2311111111111111,
+    "compliant_recall": 0.36134453781512604,
+    "gold_detected": 96,
+    "false_alarms": 658,
+    "gold_kept": 100,
+    "total_calls": 1329,
+    "calls_per_request": 5.906666666666666,
+    "seconds_per_request": 15.102701777777778,
+    "errors": {
+     "A1 gold + one extra": 7,
+     "A2 gold + two or more extra": 80,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 2,
+     "C wrong policy only": 5,
+     "D compliant flagged": 76
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.035995427401728314,
+    "delta_ci": [
+     0.02388873319039107,
+     0.04735236014851751
+    ],
+    "call_reduction": 0.34370370370370373
+   },
+   "Single Prompting": {
+    "f1": 0.3222889360613796,
+    "f1_ci": [
+     0.27895388628788725,
+     0.3546704611934132
+    ],
+    "exact_match": 0.10666666666666667,
+    "compliant_recall": 0.04201680672268908,
+    "gold_detected": 90,
+    "false_alarms": 381,
+    "gold_kept": null,
+    "total_calls": 225,
+    "calls_per_request": 1.0,
+    "seconds_per_request": 1.3730453333333335,
+    "errors": {
+     "A1 gold + one extra": 30,
+     "A2 gold + two or more extra": 41,
+     "B2 missed: verifier rejected gold": 2,
+     "C wrong policy only": 14,
+     "D compliant flagged": 114
+    }
+   }
+  },
+  "other_pairs": [
+   {
+    "system": "RuleGate v1 + V2",
+    "against": "Single Prompting",
+    "delta_f1": -0.09931525584501044,
+    "delta_ci": [
+     -0.12631570116988763,
+     -0.06810569634226761
+    ]
+   }
+  ]
+ },
+ "rerun": {
+  "requests": 225,
+  "violating": 106,
+  "systems": {
+   "Full V2.3": {
+    "f1": 0.3175794580176381,
+    "f1_ci": [
+     0.27963285599891524,
+     0.3469331856310589
+    ],
+    "exact_match": 0.27111111111111114,
+    "compliant_recall": 0.3865546218487395,
+    "gold_detected": 93,
+    "false_alarms": 374,
+    "gold_kept": null,
+    "total_calls": 2025,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 25.32718266666667,
+    "errors": {
+     "A1 gold + one extra": 23,
+     "A2 gold + two or more extra": 55,
+     "B2 missed: verifier rejected gold": 11,
+     "C wrong policy only": 2,
+     "D compliant flagged": 73
+    }
+   },
+   "RuleGate v4 + V2.3": {
+    "f1": 0.3530536801259616,
+    "f1_ci": [
+     0.3117711213852517,
+     0.38395088880421707
+    ],
+    "exact_match": 0.3511111111111111,
+    "compliant_recall": 0.5546218487394958,
+    "gold_detected": 89,
+    "false_alarms": 285,
+    "gold_kept": 97,
+    "total_calls": 1127,
+    "calls_per_request": 5.0088888888888885,
+    "seconds_per_request": 14.792059111111111,
+    "errors": {
+     "A1 gold + one extra": 29,
+     "A2 gold + two or more extra": 47,
+     "B1 missed: screen dropped gold": 9,
+     "B2 missed: verifier rejected gold": 6,
+     "C wrong policy only": 2,
+     "D compliant flagged": 53
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.035474222108323517,
+    "delta_ci": [
+     0.019683731156132582,
+     0.05083515425880273
+    ],
+    "call_reduction": 0.44345679012345685
+   },
+   "RuleGate v3 + V2.3": {
+    "f1": 0.3458113337313048,
+    "f1_ci": [
+     0.30436016918240927,
+     0.37651354721094493
+    ],
+    "exact_match": 0.3422222222222222,
+    "compliant_recall": 0.5210084033613446,
+    "gold_detected": 89,
+    "false_alarms": 303,
+    "gold_kept": 99,
+    "total_calls": 1249,
+    "calls_per_request": 5.551111111111111,
+    "seconds_per_request": 15.559613333333333,
+    "errors": {
+     "A1 gold + one extra": 23,
+     "A2 gold + two or more extra": 51,
+     "B1 missed: screen dropped gold": 5,
+     "B2 missed: verifier rejected gold": 8,
+     "C wrong policy only": 4,
+     "D compliant flagged": 57
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.0282318757136667,
+    "delta_ci": [
+     0.010756309572406881,
+     0.045216902684303215
+    ],
+    "call_reduction": 0.3832098765432099
+   },
+   "Single Prompting": {
+    "f1": 0.3222889360613796,
+    "f1_ci": [
+     0.27895388628788725,
+     0.3546704611934132
+    ],
+    "exact_match": 0.10666666666666667,
+    "compliant_recall": 0.04201680672268908,
+    "gold_detected": 90,
+    "false_alarms": 381,
+    "gold_kept": null,
+    "total_calls": 225,
+    "calls_per_request": 1.0,
+    "seconds_per_request": 1.3882706666666667,
+    "errors": {
+     "A1 gold + one extra": 30,
+     "A2 gold + two or more extra": 41,
+     "B2 missed: verifier rejected gold": 2,
+     "C wrong policy only": 14,
+     "D compliant flagged": 114
+    }
+   }
+  },
+  "other_pairs": [
+   {
+    "system": "RuleGate v4 + V2.3",
+    "against": "RuleGate v3 + V2.3",
+    "delta_f1": 0.007242346394656818,
+    "delta_ci": [
+     -0.0072756472645772894,
+     0.022587850609306202
+    ]
+   },
+   {
+    "system": "RuleGate v4 + V2.3",
+    "against": "Single Prompting",
+    "delta_f1": 0.030764744064582017,
+    "delta_ci": [
+     -0.0034401014719492515,
+     0.06676744495360172
+    ]
+   }
+  ]
+ },
+ "design": {
+  "requests": 18,
+  "violating": 9,
+  "systems": {
+   "Full V2": {
+    "f1": 0.34074074074074073,
+    "f1_ci": [
+     0.14320987654320985,
+     0.3647288043340674
+    ],
+    "exact_match": 0.1111111111111111,
+    "compliant_recall": 0.2222222222222222,
+    "gold_detected": 9,
+    "false_alarms": 37,
+    "gold_kept": null,
+    "total_calls": 162,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 6.8459,
+    "errors": {
+     "A1 gold + one extra": 3,
+     "A2 gold + two or more extra": 6,
+     "D compliant flagged": 7
+    }
+   },
+   "RuleGate v1 + V2": {
+    "f1": 0.397979797979798,
+    "f1_ci": [
+     0.17093253968253969,
+     0.4074074074074074
+    ],
+    "exact_match": 0.2222222222222222,
+    "compliant_recall": 0.4444444444444444,
+    "gold_detected": 9,
+    "false_alarms": 26,
+    "gold_kept": 9,
+    "total_calls": 80,
+    "calls_per_request": 4.444444444444445,
+    "seconds_per_request": 16.251533333333334,
+    "errors": {
+     "A1 gold + one extra": 3,
+     "A2 gold + two or more extra": 6,
+     "D compliant flagged": 5
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.057239057239057256,
+    "delta_ci": [
+     0.0,
+     0.07715267756934421
+    ],
+    "call_reduction": 0.5061728395061729
+   },
+   "Plain v1 + V2": {
+    "f1": 0.39480519480519477,
+    "f1_ci": [
+     0.16856481481481483,
+     0.3993397266313933
+    ],
+    "exact_match": 0.2777777777777778,
+    "compliant_recall": 0.5555555555555556,
+    "gold_detected": 9,
+    "false_alarms": 26,
+    "gold_kept": 9,
+    "total_calls": 98,
+    "calls_per_request": 5.444444444444445,
+    "seconds_per_request": 14.761416666666669,
+    "errors": {
+     "A1 gold + one extra": 4,
+     "A2 gold + two or more extra": 5,
+     "D compliant flagged": 4
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.05406445406445404,
+    "delta_ci": [
+     0.0,
+     0.07658775547255939
+    ],
+    "call_reduction": 0.3950617283950617
+   },
+   "Single Prompting": {
+    "f1": 0.24567901234567902,
+    "f1_ci": [
+     0.06878306878306878,
+     0.30776535193201854
+    ],
+    "exact_match": 0.1111111111111111,
+    "compliant_recall": 0.1111111111111111,
+    "gold_detected": 6,
+    "false_alarms": 25,
+    "gold_kept": null,
+    "total_calls": 18,
+    "calls_per_request": 1.0,
+    "seconds_per_request": 1.2950722222222222,
+    "errors": {
+     "A1 gold + one extra": 3,
+     "A2 gold + two or more extra": 2,
+     "C wrong policy only": 3,
+     "D compliant flagged": 8
+    }
+   },
+   "Full literal V3 (rejected)": {
+    "f1": 0.13067948276926605,
+    "f1_ci": [
+     0.06856679540503072,
+     0.16222384185683977
+    ],
+    "exact_match": 0.0,
+    "compliant_recall": 0.0,
+    "gold_detected": 9,
+    "false_alarms": 116,
+    "gold_kept": null,
+    "total_calls": 162,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 6.872938888888889,
+    "errors": {
+     "A2 gold + two or more extra": 9,
+     "D compliant flagged": 9
+    }
+   }
+  },
+  "other_pairs": [
+   {
+    "system": "Full literal V3 (rejected)",
+    "against": "Full V2",
+    "delta_f1": -0.21006125797147468,
+    "delta_ci": [
+     -0.21814391479033426,
+     -0.0629196729196729
+    ]
+   }
+  ]
+ },
+ "extdev": {
+  "requests": 90,
+  "violating": 45,
+  "systems": {
+   "Single Prompting": {
+    "f1": 0.4525825999051083,
+    "f1_ci": [
+     0.36482394489870523,
+     0.5116309600858261
+    ],
+    "exact_match": 0.3111111111111111,
+    "compliant_recall": 0.3333333333333333,
+    "gold_detected": 42,
+    "false_alarms": 100,
+    "gold_kept": null,
+    "total_calls": 90,
+    "calls_per_request": 1.0,
+    "seconds_per_request": 1.2335555555555555,
+    "errors": {
+     "A1 gold + one extra": 16,
+     "A2 gold + two or more extra": 13,
+     "C wrong policy only": 3,
+     "D compliant flagged": 30
+    }
+   },
+   "Full V2": {
+    "f1": 0.24975977746274566,
+    "f1_ci": [
+     0.209324005668387,
+     0.2741861936983725
+    ],
+    "exact_match": 0.3888888888888889,
+    "compliant_recall": 0.7333333333333333,
+    "gold_detected": 41,
+    "false_alarms": 210,
+    "gold_kept": null,
+    "total_calls": 810,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 6.486698888888889,
+    "errors": {
+     "A1 gold + one extra": 5,
+     "A2 gold + two or more extra": 34,
+     "B2 missed: verifier rejected gold": 4,
+     "D compliant flagged": 12
+    }
+   },
+   "v1 + V2": {
+    "f1": 0.29486486365361253,
+    "f1_ci": [
+     0.24081717182248505,
+     0.3299710430210884
+    ],
+    "exact_match": 0.4888888888888889,
+    "compliant_recall": 0.8666666666666667,
+    "gold_detected": 39,
+    "false_alarms": 161,
+    "gold_kept": 42,
+    "total_calls": 365,
+    "calls_per_request": 4.055555555555555,
+    "seconds_per_request": 15.52662,
+    "errors": {
+     "A1 gold + one extra": 5,
+     "A2 gold + two or more extra": 29,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 3,
+     "D compliant flagged": 6
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.04510508619086687,
+    "delta_ci": [
+     0.021079178711134416,
+     0.06856716393739506
+    ],
+    "call_reduction": 0.5493827160493827
+   },
+   "compact v2 + V2": {
+    "f1": 0.31254963443527795,
+    "f1_ci": [
+     0.2576009828398039,
+     0.3458770693265455
+    ],
+    "exact_match": 0.5,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 37,
+    "false_alarms": 141,
+    "gold_kept": 38,
+    "total_calls": 332,
+    "calls_per_request": 3.688888888888889,
+    "seconds_per_request": 4.597556666666667,
+    "errors": {
+     "A1 gold + one extra": 6,
+     "A2 gold + two or more extra": 28,
+     "B1 missed: screen dropped gold": 6,
+     "B2 missed: verifier rejected gold": 1,
+     "C wrong policy only": 1,
+     "D compliant flagged": 3
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.06278985697253228,
+    "delta_ci": [
+     0.03299573578910985,
+     0.09089253936444514
+    ],
+    "call_reduction": 0.5901234567901235
+   },
+   "compact v3 + V2": {
+    "f1": 0.3096786718621811,
+    "f1_ci": [
+     0.25680363690700436,
+     0.3427868974710669
+    ],
+    "exact_match": 0.45555555555555555,
+    "compliant_recall": 0.8222222222222222,
+    "gold_detected": 40,
+    "false_alarms": 157,
+    "gold_kept": 43,
+    "total_calls": 413,
+    "calls_per_request": 4.588888888888889,
+    "seconds_per_request": 5.3349633333333335,
+    "errors": {
+     "A1 gold + one extra": 6,
+     "A2 gold + two or more extra": 30,
+     "B1 missed: screen dropped gold": 1,
+     "B2 missed: verifier rejected gold": 3,
+     "C wrong policy only": 1,
+     "D compliant flagged": 8
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.05991889439943546,
+    "delta_ci": [
+     0.03497545745881823,
+     0.08469488661693886
+    ],
+    "call_reduction": 0.4901234567901235
+   },
+   "compact v4 + V2": {
+    "f1": 0.33433670138571653,
+    "f1_ci": [
+     0.27453080560844767,
+     0.3723860712601549
+    ],
+    "exact_match": 0.4777777777777778,
+    "compliant_recall": 0.8666666666666667,
+    "gold_detected": 39,
+    "false_alarms": 136,
+    "gold_kept": 42,
+    "total_calls": 340,
+    "calls_per_request": 3.7777777777777777,
+    "seconds_per_request": 5.679753333333333,
+    "errors": {
+     "A1 gold + one extra": 8,
+     "A2 gold + two or more extra": 27,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 3,
+     "D compliant flagged": 6
+    },
+    "baseline": "Full V2",
+    "delta_f1": 0.08457692392297086,
+    "delta_ci": [
+     0.05018255661192847,
+     0.11769662511432034
+    ],
+    "call_reduction": 0.5802469135802469
+   },
+   "Full V2.1": {
+    "f1": 0.3004345153168891,
+    "f1_ci": [
+     0.24488262773027922,
+     0.33839200213667947
+    ],
+    "exact_match": 0.4888888888888889,
+    "compliant_recall": 0.8444444444444444,
+    "gold_detected": 41,
+    "false_alarms": 158,
+    "gold_kept": null,
+    "total_calls": 810,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 6.727162222222223,
+    "errors": {
+     "A1 gold + one extra": 8,
+     "A2 gold + two or more extra": 27,
+     "B2 missed: verifier rejected gold": 4,
+     "D compliant flagged": 7
+    }
+   },
+   "v1 + V2.1": {
+    "f1": 0.3197391298923866,
+    "f1_ci": [
+     0.2585393958893232,
+     0.35884745239941096
+    ],
+    "exact_match": 0.5111111111111111,
+    "compliant_recall": 0.8888888888888888,
+    "gold_detected": 39,
+    "false_alarms": 140,
+    "gold_kept": 42,
+    "total_calls": 365,
+    "calls_per_request": 4.055555555555555,
+    "seconds_per_request": 15.609297777777778,
+    "errors": {
+     "A1 gold + one extra": 6,
+     "A2 gold + two or more extra": 27,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 3,
+     "D compliant flagged": 5
+    },
+    "baseline": "Full V2.1",
+    "delta_f1": 0.019304614575497536,
+    "delta_ci": [
+     -0.002789601334395605,
+     0.038847880376546205
+    ],
+    "call_reduction": 0.5493827160493827
+   },
+   "compact v2 + V2.1": {
+    "f1": 0.3399451858516186,
+    "f1_ci": [
+     0.27850542529756134,
+     0.37928946716675277
+    ],
+    "exact_match": 0.5111111111111111,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 37,
+    "false_alarms": 121,
+    "gold_kept": 38,
+    "total_calls": 332,
+    "calls_per_request": 3.688888888888889,
+    "seconds_per_request": 4.669442222222222,
+    "errors": {
+     "A1 gold + one extra": 6,
+     "A2 gold + two or more extra": 27,
+     "B1 missed: screen dropped gold": 7,
+     "B2 missed: verifier rejected gold": 1,
+     "D compliant flagged": 3
+    },
+    "baseline": "Full V2.1",
+    "delta_f1": 0.03951067053472951,
+    "delta_ci": [
+     0.004837344478535433,
+     0.07440124059705902
+    ],
+    "call_reduction": 0.5901234567901235
+   },
+   "compact v3 + V2.1": {
+    "f1": 0.3482646199880462,
+    "f1_ci": [
+     0.28577202057309575,
+     0.3884125052319388
+    ],
+    "exact_match": 0.5111111111111111,
+    "compliant_recall": 0.8888888888888888,
+    "gold_detected": 40,
+    "false_alarms": 127,
+    "gold_kept": 43,
+    "total_calls": 413,
+    "calls_per_request": 4.588888888888889,
+    "seconds_per_request": 5.4336111111111105,
+    "errors": {
+     "A1 gold + one extra": 7,
+     "A2 gold + two or more extra": 27,
+     "B1 missed: screen dropped gold": 2,
+     "B2 missed: verifier rejected gold": 3,
+     "D compliant flagged": 5
+    },
+    "baseline": "Full V2.1",
+    "delta_f1": 0.047830104671157114,
+    "delta_ci": [
+     0.02009073263331782,
+     0.07772106839266346
+    ],
+    "call_reduction": 0.4901234567901235
+   },
+   "compact v4 + V2.1": {
+    "f1": 0.3555464373701089,
+    "f1_ci": [
+     0.29233113280457557,
+     0.3961977890774246
+    ],
+    "exact_match": 0.5222222222222223,
+    "compliant_recall": 0.9111111111111111,
+    "gold_detected": 39,
+    "false_alarms": 121,
+    "gold_kept": 42,
+    "total_calls": 340,
+    "calls_per_request": 3.7777777777777777,
+    "seconds_per_request": 5.754471111111112,
+    "errors": {
+     "A1 gold + one extra": 8,
+     "A2 gold + two or more extra": 25,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 3,
+     "D compliant flagged": 4
+    },
+    "baseline": "Full V2.1",
+    "delta_f1": 0.0551119220532198,
+    "delta_ci": [
+     0.024019315406094293,
+     0.0889198984150039
+    ],
+    "call_reduction": 0.5802469135802469
+   },
+   "Full V2.2": {
+    "f1": 0.5588263588263589,
+    "f1_ci": [
+     0.4304297042708168,
+     0.6380480399230398
+    ],
+    "exact_match": 0.6555555555555556,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 31,
+    "false_alarms": 29,
+    "gold_kept": null,
+    "total_calls": 810,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 23.771788888888892,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 5,
+     "B2 missed: verifier rejected gold": 12,
+     "C wrong policy only": 2,
+     "D compliant flagged": 3
+    }
+   },
+   "v1 + V2.2": {
+    "f1": 0.5350168350168351,
+    "f1_ci": [
+     0.40268473263096916,
+     0.6155832975726767
+    ],
+    "exact_match": 0.6333333333333333,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 29,
+    "false_alarms": 29,
+    "gold_kept": 42,
+    "total_calls": 365,
+    "calls_per_request": 4.055555555555555,
+    "seconds_per_request": 21.411542222222224,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 5,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 11,
+     "C wrong policy only": 2,
+     "D compliant flagged": 3
+    },
+    "baseline": "Full V2.2",
+    "delta_f1": -0.023809523809523836,
+    "delta_ci": [
+     -0.06349206349206349,
+     0.0
+    ],
+    "call_reduction": 0.5493827160493827
+   },
+   "compact v2 + V2.2": {
+    "f1": 0.505048193606546,
+    "f1_ci": [
+     0.37471292011521895,
+     0.5849348683926017
+    ],
+    "exact_match": 0.6222222222222222,
+    "compliant_recall": 0.9555555555555556,
+    "gold_detected": 27,
+    "false_alarms": 27,
+    "gold_kept": 38,
+    "total_calls": 332,
+    "calls_per_request": 3.688888888888889,
+    "seconds_per_request": 9.747498888888888,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 5,
+     "B1 missed: screen dropped gold": 7,
+     "B2 missed: verifier rejected gold": 9,
+     "C wrong policy only": 2,
+     "D compliant flagged": 2
+    },
+    "baseline": "Full V2.2",
+    "delta_f1": -0.053778165219812935,
+    "delta_ci": [
+     -0.09410236985236985,
+     -0.011478237188595265
+    ],
+    "call_reduction": 0.5901234567901235
+   },
+   "compact v3 + V2.2": {
+    "f1": 0.5512020397603922,
+    "f1_ci": [
+     0.4219784740308422,
+     0.6307360073659092
+    ],
+    "exact_match": 0.6555555555555556,
+    "compliant_recall": 0.9555555555555556,
+    "gold_detected": 30,
+    "false_alarms": 27,
+    "gold_kept": 43,
+    "total_calls": 413,
+    "calls_per_request": 4.588888888888889,
+    "seconds_per_request": 12.095992222222224,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 5,
+     "B1 missed: screen dropped gold": 2,
+     "B2 missed: verifier rejected gold": 11,
+     "C wrong policy only": 2,
+     "D compliant flagged": 2
+    },
+    "baseline": "Full V2.2",
+    "delta_f1": -0.007624319065966723,
+    "delta_ci": [
+     -0.03806724054999912,
+     0.00818429918622752
+    ],
+    "call_reduction": 0.4901234567901235
+   },
+   "compact v4 + V2.2": {
+    "f1": 0.5350168350168351,
+    "f1_ci": [
+     0.40403965441902356,
+     0.6158675888986346
+    ],
+    "exact_match": 0.6333333333333333,
+    "compliant_recall": 0.9333333333333333,
+    "gold_detected": 29,
+    "false_alarms": 29,
+    "gold_kept": 42,
+    "total_calls": 340,
+    "calls_per_request": 3.7777777777777777,
+    "seconds_per_request": 10.95190888888889,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 5,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 11,
+     "C wrong policy only": 2,
+     "D compliant flagged": 3
+    },
+    "baseline": "Full V2.2",
+    "delta_f1": -0.023809523809523836,
+    "delta_ci": [
+     -0.06349206349206349,
+     0.0
+    ],
+    "call_reduction": 0.5802469135802469
+   },
+   "Full V2.3": {
+    "f1": 0.43472106191404436,
+    "f1_ci": [
+     0.3528883109281815,
+     0.4888199288787408
+    ],
+    "exact_match": 0.5111111111111111,
+    "compliant_recall": 0.7777777777777778,
+    "gold_detected": 44,
+    "false_alarms": 106,
+    "gold_kept": null,
+    "total_calls": 810,
+    "calls_per_request": 9.0,
+    "seconds_per_request": 25.08813,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 24,
+     "B2 missed: verifier rejected gold": 1,
+     "D compliant flagged": 10
+    }
+   },
+   "v1 + V2.3": {
+    "f1": 0.4326608547970777,
+    "f1_ci": [
+     0.3508147937014868,
+     0.49035784127969134
+    ],
+    "exact_match": 0.5333333333333333,
+    "compliant_recall": 0.8444444444444444,
+    "gold_detected": 41,
+    "false_alarms": 97,
+    "gold_kept": 42,
+    "total_calls": 365,
+    "calls_per_request": 4.055555555555555,
+    "seconds_per_request": 21.846017777777778,
+    "errors": {
+     "A1 gold + one extra": 8,
+     "A2 gold + two or more extra": 23,
+     "B1 missed: screen dropped gold": 3,
+     "B2 missed: verifier rejected gold": 1,
+     "D compliant flagged": 7
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": -0.002060207116966639,
+    "delta_ci": [
+     -0.041240596580353214,
+     0.030416141963056014
+    ],
+    "call_reduction": 0.5493827160493827
+   },
+   "compact v2 + V2.3": {
+    "f1": 0.4361435514376691,
+    "f1_ci": [
+     0.35441498924662224,
+     0.49332925530904936
+    ],
+    "exact_match": 0.5444444444444444,
+    "compliant_recall": 0.9111111111111111,
+    "gold_detected": 38,
+    "false_alarms": 83,
+    "gold_kept": 38,
+    "total_calls": 332,
+    "calls_per_request": 3.688888888888889,
+    "seconds_per_request": 10.103855555555555,
+    "errors": {
+     "A1 gold + one extra": 8,
+     "A2 gold + two or more extra": 22,
+     "B1 missed: screen dropped gold": 7,
+     "D compliant flagged": 4
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.001422489523624726,
+    "delta_ci": [
+     -0.042995582609496444,
+     0.04329022482440814
+    ],
+    "call_reduction": 0.5901234567901235
+   },
+   "compact v3 + V2.3": {
+    "f1": 0.4606724722556899,
+    "f1_ci": [
+     0.37660738916697917,
+     0.5179969706121021
+    ],
+    "exact_match": 0.5444444444444444,
+    "compliant_recall": 0.8444444444444444,
+    "gold_detected": 42,
+    "false_alarms": 88,
+    "gold_kept": 43,
+    "total_calls": 413,
+    "calls_per_request": 4.588888888888889,
+    "seconds_per_request": 12.575137777777778,
+    "errors": {
+     "A1 gold + one extra": 9,
+     "A2 gold + two or more extra": 22,
+     "B1 missed: screen dropped gold": 2,
+     "B2 missed: verifier rejected gold": 1,
+     "D compliant flagged": 7
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.025951410341645553,
+    "delta_ci": [
+     -0.0015374567335352236,
+     0.058751081900233496
+    ],
+    "call_reduction": 0.4901234567901235
+   },
+   "compact v4 + V2.3": {
+    "f1": 0.47120326923536776,
+    "f1_ci": [
+     0.39275962687818944,
+     0.5242336462194467
+    ],
+    "exact_match": 0.5444444444444444,
+    "compliant_recall": 0.8666666666666667,
+    "gold_detected": 42,
+    "false_alarms": 87,
+    "gold_kept": 42,
+    "total_calls": 340,
+    "calls_per_request": 3.7777777777777777,
+    "seconds_per_request": 11.325365555555557,
+    "errors": {
+     "A1 gold + one extra": 11,
+     "A2 gold + two or more extra": 21,
+     "B1 missed: screen dropped gold": 3,
+     "D compliant flagged": 6
+    },
+    "baseline": "Full V2.3",
+    "delta_f1": 0.0364822073213234,
+    "delta_ci": [
+     0.006098542243408101,
+     0.07346325327782373
+    ],
+    "call_reduction": 0.5802469135802469
+   }
+  },
+  "other_pairs": [
+   {
+    "system": "Full V2.1",
+    "against": "Full V2",
+    "delta_f1": 0.05067473785414342,
+    "delta_ci": [
+     0.027370804427686458,
+     0.07529358172306447
+    ]
+   },
+   {
+    "system": "Full V2.2",
+    "against": "Full V2",
+    "delta_f1": 0.3090665813636132,
+    "delta_ci": [
+     0.1931771067658469,
+     0.39608729204418247
+    ]
+   },
+   {
+    "system": "Full V2.3",
+    "against": "Full V2",
+    "delta_f1": 0.1849612844512987,
+    "delta_ci": [
+     0.12638410341214937,
+     0.24009623708891728
+    ]
+   },
+   {
+    "system": "Full V2.3",
+    "against": "Full V2.2",
+    "delta_f1": -0.12410529691231453,
+    "delta_ci": [
+     -0.22016809661989672,
+     -0.003032867332082735
+    ]
+   },
+   {
+    "system": "compact v4 + V2.3",
+    "against": "compact v3 + V2.3",
+    "delta_f1": 0.010530796979677848,
+    "delta_ci": [
+     -0.015288607485670003,
+     0.04031488794505632
+    ]
+   },
+   {
+    "system": "compact v4 + V2.3",
+    "against": "Single Prompting",
+    "delta_f1": 0.018620669330259465,
+    "delta_ci": [
+     -0.04789312163704977,
+     0.08932704077498411
+    ]
+   }
+  ]
+ }
+}

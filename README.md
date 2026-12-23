@@ -9,7 +9,28 @@ The screener routes every policy as `POSSIBLE`, `UNCERTAIN`, or `EXCLUDE`.
 all nine policies. Candidate counts are adaptive. This project does not implement
 BM25, dense retrieval, RRF, similarity ranking, or fixed Top-k selection.
 
-## Current status
+## Reproduce the results
+
+One command recomputes every dev and test table with 95% bootstrap intervals and
+checks the test values against the committed score files. It needs only Python 3.11 or
+newer: no GPU, model, token or package install.
+
+```bash
+git clone -b stage2-kaggle-loop https://github.com/fakedupiece/nlp-project.git
+cd nlp-project
+python scripts/reproduce_results.py
+```
+
+It reads [results/predictions/predictions.json](results/predictions/README.md) and writes
+[all_results.md](results/report_stats/all_results.md). This recomputes scores from
+stored predictions; it does not run the model again.
+
+**Final results.** Held-out extension test (90 requests, freeze-v2): RuleGate F1 0.416
+vs 0.354 for the matched baseline, 57.2% fewer calls, both hypotheses pass. Original
+benchmark (225 requests): quality is kept but calls fall by only 41.0% (freeze-v1,
+confirmatory) and 44.3% (freeze-v2, exploratory), so H2 fails there.
+
+## Status up to the first locked test
 
 Stage 0/1 is complete. **Stage 2 is GO** (2026-11-11): Single Prompting and
 Full Sequential Prompting with Both ran on the 18 design requests with
